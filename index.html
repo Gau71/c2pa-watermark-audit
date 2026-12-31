@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>C2PA वॉटरमार्क ऑडिट डेमो</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --bg2:#e9eef8; --card:#ffffff; --ink:#101828; --muted:#5b6b82;
+    --line:#dbe3f0; --blue:#1d4ed8; --blue2:#0ea5e9; --teal:#0d9488;
+    --amber:#d97706; --red:#dc2626; --green:#15803d;
+    --soft-blue:#e3ecfd; --soft-amber:#fef3c7; --soft-red:#fee2e2; --soft-green:#dcfce7;
+    --shadow:0 18px 45px rgba(16,40,90,.13);
+    --hero-a:#0b1e4b; --hero-b:#123a8f; --hero-c:#0e7490;
+    --bar:rgba(255,255,255,.9);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f1e; --bg2:#0d1528; --card:#121b31; --ink:#eef2fb; --muted:#9fb0c9;
+      --line:#243355; --blue:#60a5fa; --blue2:#38bdf8; --teal:#2dd4bf;
+      --amber:#fbbf24; --red:#f87171; --green:#4ade80;
+      --soft-blue:#16264d; --soft-amber:#3a2c07; --soft-red:#3d1414; --soft-green:#0e2e1a;
+      --shadow:0 18px 45px rgba(0,0,0,.45);
+      --bar:rgba(10,15,30,.9);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a0f1e; --bg2:#0d1528; --card:#121b31; --ink:#eef2fb; --muted:#9fb0c9;
+    --line:#243355; --blue:#60a5fa; --blue2:#38bdf8; --teal:#2dd4bf;
+    --amber:#fbbf24; --red:#f87171; --green:#4ade80;
+    --soft-blue:#16264d; --soft-amber:#3a2c07; --soft-red:#3d1414; --soft-green:#0e2e1a;
+    --shadow:0 18px 45px rgba(0,0,0,.45); --bar:rgba(10,15,30,.9);
+  }
+  :root[data-theme="light"]{
+    --bg:#f4f6fb; --bg2:#e9eef8; --card:#ffffff; --ink:#101828; --muted:#5b6b82;
+    --line:#dbe3f0; --blue:#1d4ed8; --blue2:#0ea5e9; --teal:#0d9488;
+    --amber:#d97706; --red:#dc2626; --green:#15803d;
+    --soft-blue:#e3ecfd; --soft-amber:#fef3c7; --soft-red:#fee2e2; --soft-green:#dcfce7;
+    --shadow:0 18px 45px rgba(16,40,90,.13); --bar:rgba(255,255,255,.9);
+  }
+  body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select{min-height:2.75rem;font:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  section,footer{scroll-margin-top:84px}
+  header.hero{scroll-margin-top:0}
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+
+  /* ---------- APP MENU BAR ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;gap:14px;min-height:64px;padding-top:8px;padding-bottom:8px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);flex:none;min-width:0}
+  .brand .mark{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,var(--hero-b),var(--hero-c));box-shadow:0 8px 20px rgba(18,58,143,.35)}
+  .brand .mark svg{width:23px;height:23px}
+  .brand b{display:block;font-size:1.02rem;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+  .brand span{display:block;font-size:.74rem;color:var(--muted);white-space:nowrap}
+  .mainnav{display:flex;gap:2px;margin-left:auto;align-items:center}
+  .mainnav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;
+    padding:9px 12px;border-radius:11px;white-space:nowrap;transition:background .15s,color .15s}
+  .mainnav a:hover{background:var(--bg2);color:var(--ink)}
+  .mainnav a.active{background:var(--soft-blue);color:var(--blue)}
+  .top-actions{display:flex;align-items:center;gap:9px;margin-left:auto;flex:none}
+  .mainnav + .top-actions{margin-left:6px}
+  .lang-toggle{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .lang-toggle button{border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:999px;
+    padding:6px 13px;font-weight:700;font-size:.86rem;min-height:2.3rem;transition:all .15s}
+  .lang-toggle button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(29,78,216,.3)}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:.92rem}
+  .menu-btn svg{width:19px;height:19px}
+  .menu-btn:hover{border-color:var(--blue2)}
+
+  /* drawer menu — saare options ek jagah */
+  .overlay{position:fixed;inset:0;background:rgba(4,10,28,.55);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(360px,92vw);background:var(--card);
+    border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(2,10,40,.35);
+    transform:translateX(105%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+    display:flex;flex-direction:column;overflow-y:auto;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 6px}
+  .drawer-head h2{margin:0;font-size:1.25rem}
+  .drawer-head p{margin:5px 0 0;color:var(--muted);font-size:.88rem;line-height:1.55}
+  .icon-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;
+    width:42px;height:42px;display:grid;place-items:center;cursor:pointer;flex:none}
+  .icon-btn svg{width:19px;height:19px}
+  .drawer .lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:14px 20px 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+  .drawer .lang-row b{font-size:.92rem}
+  .drawer-group{padding:16px 20px 2px}
+  .drawer-group h3{margin:0 0 9px;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .drawer-link{display:flex;gap:13px;align-items:center;text-decoration:none;color:var(--ink);
+    padding:11px 12px;border-radius:14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+  .drawer-link:hover{background:var(--bg2)}
+  .drawer-link.active{background:var(--soft-blue);border-color:var(--line)}
+  .drawer-link .ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+    background:var(--soft-blue);color:var(--blue)}
+  .drawer-link .ic svg{width:20px;height:20px}
+  .drawer-link b{display:block;font-size:.96rem}
+  .drawer-link span{display:block;color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:1px}
+  .drawer-link .arr{margin-left:auto;color:var(--muted);flex:none}
+  .drawer-note{margin:18px 20px 22px;padding:13px 15px;border-radius:14px;background:var(--soft-amber);
+    color:var(--ink);font-size:.86rem;line-height:1.6}
+
+  /* mobile bottom navigation — app jaisa */
+  .bottomnav{display:none}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(125deg,var(--hero-a) 0%,var(--hero-b) 55%,var(--hero-c) 115%);}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.35;
+    background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);
+    background-size:26px 26px;mask-image:linear-gradient(180deg,#000 30%,transparent 95%);}
+  .hero::after{content:"";position:absolute;width:560px;height:560px;border-radius:50%;
+    right:-180px;top:-260px;background:radial-gradient(circle,rgba(56,189,248,.5),transparent 65%);}
+  .hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;
+    align-items:center;padding-top:48px;padding-bottom:54px}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;
+    font-size:.82rem;font-weight:600;letter-spacing:.02em}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.08;margin:18px 0 14px;font-weight:800;letter-spacing:-.02em}
+  h1 .hl{background:linear-gradient(90deg,#7dd3fc,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:1.06rem;line-height:1.65;color:#d7e4fb;margin:0 0 24px;max-width:34rem}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;border-radius:14px;
+    padding:13px 22px;font-weight:700;font-size:.98rem;text-decoration:none;transition:transform .18s,box-shadow .18s}
+  .btn:active{transform:scale(.97)}
+  .btn-white{background:#fff;color:#123a8f;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+  .btn-white:hover{transform:translateY(-2px)}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
+  .btn-ghost:hover{background:rgba(255,255,255,.22)}
+  .hero-stats{display:flex;gap:26px;margin-top:32px;flex-wrap:wrap}
+  .hero-stats div b{display:block;font-size:1.45rem;font-weight:800}
+  .hero-stats div span{font-size:.8rem;color:#b9cdf2}
+
+  /* hero audit card */
+  .audit-card{background:rgba(255,255,255,.97);color:#101828;border-radius:22px;padding:18px;
+    box-shadow:0 30px 60px rgba(2,10,40,.45);transform:rotate(1.2deg);animation:floaty 6s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:rotate(1.2deg) translateY(0)}50%{transform:rotate(.4deg) translateY(-9px)}}
+  .audit-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+  .audit-card .top b{font-size:.92rem}
+  .live{font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;color:#b45309;
+    background:#fef3c7;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .scanbox{position:relative;border-radius:14px;overflow:hidden}
+  .scanbox canvas{display:block;width:100%;height:auto}
+  .scanline{position:absolute;left:0;right:0;height:3px;top:6%;
+    background:linear-gradient(90deg,transparent,#22d3ee,#22d3ee,transparent);
+    box-shadow:0 0 18px 4px rgba(34,211,238,.75);animation:scan 3.4s ease-in-out infinite}
+  @keyframes scan{0%,100%{top:6%}50%{top:90%}}
+  .signal{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:11px 4px 2px;font-size:.9rem}
+  .signal small{display:block;color:#5b6b82;font-size:.76rem}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;border-radius:999px;padding:5px 11px;white-space:nowrap}
+  .tag.human{background:#dcfce7;color:#15803d}
+  .tag.ai{background:#fee2e2;color:#b91c1c}
+  .clash-bar{margin-top:12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;
+    color:#9a3412;padding:11px 14px;font-size:.88rem;font-weight:600;display:flex;gap:9px;align-items:center}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:52px 0 8px}
+  .sec-head{max-width:44rem;margin-bottom:26px}
+  .sec-head h2{font-size:clamp(1.5rem,3.6vw,2.1rem);margin:0 0 8px;letter-spacing:-.015em}
+  .sec-head p{color:var(--muted);line-height:1.65;margin:0}
+  .reveal{animation:rise .7s ease both}
+  @keyframes rise{from{transform:translateY(18px)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    .audit-card,.scanline,.pill .dot{animation:none}
+    .drawer{transition:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* quick tools — user ke kaam ki cheezein */
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tool{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;
+    transition:transform .18s,box-shadow .18s,border-color .18s}
+  .tool:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--blue2)}
+  .tool .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:var(--soft-blue);color:var(--blue);margin-bottom:3px}
+  .tool .ic svg{width:22px;height:22px}
+  .tool b{font-size:1rem}
+  .tool span{color:var(--muted);font-size:.88rem;line-height:1.55}
+  .tool .go{margin-top:auto;padding-top:6px;color:var(--blue);font-weight:700;font-size:.88rem}
+
+  /* demo panel */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+  .panel>div{padding:26px}
+  .panel .left{border-right:1px solid var(--line);background:linear-gradient(180deg,var(--bg2),transparent 55%)}
+  .step{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 16px;font-size:1.02rem}
+  .step i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:var(--blue);color:#fff;font-size:.85rem;font-weight:800;flex:none}
+  .drop{border:2px dashed var(--line);border-radius:18px;padding:16px;text-align:center;cursor:pointer;
+    transition:border-color .2s,background .2s;background:var(--card)}
+  .drop:hover,.drop.over{border-color:var(--blue2);background:var(--soft-blue)}
+  .drop img,.drop canvas{max-width:100%;border-radius:12px;display:block;margin:0 auto}
+  .drop img[hidden],.drop canvas[hidden]{display:none}
+  .drop .hint{color:var(--muted);font-size:.88rem;margin-top:12px;line-height:1.55}
+  .drop .hint b{color:var(--blue)}
+  .facts{margin-top:16px;display:grid;gap:8px;font-size:.88rem}
+  .facts div{display:flex;justify-content:space-between;gap:14px;padding:9px 12px;border-radius:10px;background:var(--bg2)}
+  .facts span{color:var(--muted)}
+  .facts b{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right;word-break:break-all}
+  .note{font-size:.82rem;color:var(--muted);line-height:1.6;margin-top:14px}
+
+  label.fld{display:block;font-weight:600;font-size:.92rem;margin:18px 0 8px}
+  label.fld:first-of-type{margin-top:2px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .seg button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+    padding:10px 4px;font-weight:600;font-size:.86rem;cursor:pointer;transition:all .15s}
+  .seg button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;
+    box-shadow:0 8px 18px rgba(29,78,216,.3)}
+  select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+    color:var(--ink);padding:10px 12px;font-weight:600}
+  .slider-row{display:flex;align-items:center;gap:14px}
+  input[type=range]{flex:1;accent-color:var(--blue);height:2.75rem;cursor:pointer;min-width:0}
+  .val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.05rem;min-width:64px;text-align:right}
+  .bits{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted);margin-top:2px;word-break:break-all;line-height:1.7}
+  .bits .on{color:var(--blue);font-weight:600}
+
+  .verdict{margin-top:22px;border-radius:18px;padding:20px;border:1.5px solid var(--line);
+    transition:background .3s,border-color .3s}
+  .verdict h3{margin:0 0 6px;font-size:1.3rem;display:flex;align-items:center;gap:10px}
+  .verdict p{margin:0;line-height:1.65;font-size:.95rem}
+  .verdict.clash{background:var(--soft-red);border-color:var(--red)}
+  .verdict.ok{background:var(--soft-green);border-color:var(--green)}
+  .verdict.weak{background:var(--soft-amber);border-color:var(--amber)}
+  .verdict.info{background:var(--soft-blue);border-color:var(--blue)}
+  .score-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .score{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .score span{display:block;font-size:.74rem;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+  .score b{font-family:"IBM Plex Mono",monospace;font-size:1.25rem}
+  .meter{height:10px;border-radius:99px;background:var(--bg2);margin-top:16px;position:relative;overflow:visible}
+  .meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--amber),var(--red));
+    transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .meter .cut{position:absolute;top:-5px;width:3px;height:20px;background:var(--ink);border-radius:2px;transition:left .3s}
+  .meter-labels{display:flex;justify-content:space-between;gap:8px;font-size:.74rem;color:var(--muted);margin-top:7px;font-family:"IBM Plex Mono",monospace}
+
+  /* scenarios */
+  .scen{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .scen button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:18px;padding:18px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .scen button:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .scen button[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 12px 28px rgba(29,78,216,.22)}
+  .scen .ic{font-size:1.5rem;display:block;margin-bottom:10px}
+  .scen b{display:block;margin-bottom:5px}
+  .scen span.d{color:var(--muted);font-size:.87rem;line-height:1.55;display:block}
+
+  /* results */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .stat b{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;display:block}
+  .stat b em{font-style:normal;color:var(--blue)}
+  .stat span{color:var(--muted);font-size:.88rem;line-height:1.55;display:block;margin-top:4px}
+  .bars{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
+  .bars h3{margin:0 0 4px;font-size:1.05rem}
+  .bars p{color:var(--muted);font-size:.9rem;margin:0 0 18px;line-height:1.6}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 58px;align-items:center;gap:12px;margin:11px 0;font-size:.92rem}
+  .bar-row .nm{font-weight:600}
+  .bar-track{height:16px;background:var(--bg2);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;transform-origin:left;animation:grow 1.1s cubic-bezier(.22,1,.36,1) both}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .bar-row .pc{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .how article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .how .n{font-family:"IBM Plex Mono",monospace;color:var(--blue);font-weight:600;font-size:.85rem}
+  .how h3{margin:8px 0 7px;font-size:1.05rem}
+  .how p{margin:0;color:var(--muted);line-height:1.65;font-size:.93rem}
+
+  /* app options : settings / history / help / about / report */
+  .app-shell{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+  .app-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 14px 0}
+  .app-tabs button{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--muted);border-radius:999px;padding:9px 16px;
+    font-weight:700;font-size:.92rem;cursor:pointer;transition:all .15s}
+  .app-tabs button svg{width:18px;height:18px}
+  .app-tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff;
+    box-shadow:0 8px 18px rgba(29,78,216,.3)}
+  .app-panel{padding:22px 26px 26px}
+  .app-panel[hidden]{display:none}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:15px 0;border-bottom:1px solid var(--line)}
+  .set-row:last-of-type{border-bottom:0}
+  .set-row b{display:block;font-size:.98rem}
+  .set-row span.d{display:block;color:var(--muted);font-size:.86rem;line-height:1.55;margin-top:2px;max-width:26rem}
+  .pill-seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+  .pill-seg button{border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:999px;
+    padding:7px 15px;font-weight:700;font-size:.88rem;min-height:2.4rem;transition:all .15s}
+  .pill-seg button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(29,78,216,.3)}
+  .set-slider{display:flex;align-items:center;gap:12px;flex:1;min-width:200px;max-width:340px}
+  .panel-note{color:var(--muted);font-size:.85rem;line-height:1.6;margin:14px 0 0}
+  .hist-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .hist-item{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:15px;padding:13px 15px;background:var(--bg2)}
+  .hist-item .ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--soft-blue);color:var(--blue)}
+  .hist-item .ic svg{width:20px;height:20px}
+  .hist-item b{display:block;font-size:.95rem}
+  .hist-item span.d{display:block;color:var(--muted);font-size:.83rem;line-height:1.5;margin-top:1px}
+  .hist-item .del{margin-left:auto;flex:none}
+  .hist-empty{text-align:center;color:var(--muted);padding:30px 16px;border:1.5px dashed var(--line);border-radius:16px;line-height:1.65}
+  .panel-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 22px rgba(29,78,216,.28)}
+  .btn-blue:hover{transform:translateY(-2px)}
+  .btn-outline{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn-outline:hover{border-color:var(--blue2)}
+  .save-hist{margin-top:14px}
+  .faq details{border:1px solid var(--line);border-radius:15px;padding:4px 17px;margin-bottom:10px;background:var(--bg2)}
+  .faq summary{cursor:pointer;font-weight:700;padding:13px 0;font-size:.97rem}
+  .faq details p{margin:0 0 15px;color:var(--muted);line-height:1.68;font-size:.93rem}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .about-box{border:1px solid var(--line);border-radius:16px;padding:17px;background:var(--bg2)}
+  .about-box h3{margin:0 0 7px;font-size:1rem}
+  .about-box p{margin:0;color:var(--muted);line-height:1.68;font-size:.92rem}
+  .demo-badge{display:inline-flex;align-items:center;gap:8px;background:var(--soft-amber);color:var(--ink);
+    border:1px solid var(--amber);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.86rem;margin-bottom:16px}
+  .report-pre{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:17px;
+    font-family:"IBM Plex Mono",monospace;font-size:.84rem;line-height:1.75;white-space:pre-wrap;word-break:break-word;margin:0}
+  @media (max-width:640px){
+    .about-grid{grid-template-columns:1fr}
+    .app-panel{padding:18px}
+    .app-tabs button{padding:8px 12px;font-size:.86rem}
+  }
+
+  footer{margin-top:60px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem;line-height:1.7}
+  footer b{color:var(--ink)}
+
+  @media (max-width:1020px){
+    .mainnav{display:none}
+    .tools{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:860px){
+    .hero-in{grid-template-columns:1fr;padding-top:40px;padding-bottom:44px;gap:30px}
+    .panel{grid-template-columns:1fr}
+    .panel .left{border-right:0;border-bottom:1px solid var(--line)}
+    .scen,.stats{grid-template-columns:1fr 1fr}
+    .how{grid-template-columns:1fr}
+    .seg{grid-template-columns:1fr 1fr}
+    body{padding-bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
+      background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-top:1px solid var(--line);
+      padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .bottomnav a,.bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:9px 2px 7px;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:700;
+      background:none;border:0;cursor:pointer;min-height:3.4rem}
+    .bottomnav svg{width:21px;height:21px}
+    .bottomnav a.active{color:var(--blue)}
+  }
+  @media (max-width:560px){
+    .brand span span{display:none}
+    .brand b{font-size:.95rem}
+    .menu-btn .menu-label{display:none}
+    .menu-btn{padding:9px 11px}
+    .lang-toggle button{padding:6px 10px;font-size:.82rem}
+    .tools{grid-template-columns:1fr 1fr}
+    .tool{padding:15px}
+    .tool span{font-size:.82rem}
+  }
+  @media (max-width:480px){
+    .scen,.stats{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:92px 1fr 52px}
+    .panel>div{padding:20px}
+  }
+  @media (max-width:380px){
+    .tools{grid-template-columns:1fr}
+    .brand b{max-width:7.5rem;overflow:hidden;text-overflow:ellipsis}
+  }
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2-3.5M12 8v4.5l3 2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14M12 17.4v.4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===== APP MENU BAR ===== -->
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#home" aria-label="Clash Audit">
+      <span class="mark"><svg><use href="#i-shield"/></svg></span>
+      <span><b data-i18n="brand">क्लैश ऑडिट</b><span data-i18n="brandSub">C2PA · वॉटरमार्क जाँच</span></span>
+    </a>
+    <nav class="mainnav" aria-label="Main">
+      <a href="#home" data-nav="home" data-i18n="navHome">घर</a>
+      <a href="#tools" data-nav="tools" data-i18n="navTools">उपयोगी टूल्स</a>
+      <a href="#demo" data-nav="demo" data-i18n="navDemo">ऑडिट डेमो</a>
+      <a href="#scenarios" data-nav="scenarios" data-i18n="navScen">परिस्थितियाँ</a>
+      <a href="#results" data-nav="results" data-i18n="navResults">परिणाम</a>
+      <a href="#guide" data-nav="guide" data-i18n="navGuide">मार्गदर्शन</a>
+      <a href="#paper" data-nav="paper" data-i18n="navPaper">पेपर</a>
+    </nav>
+    <div class="top-actions">
+      <div class="lang-toggle" role="group" data-i18n-aria="langAria" aria-label="भाषा चुनें">
+        <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="drawer">
+        <svg><use href="#i-menu"/></svg><span class="menu-label" data-i18n="menu">मेनू</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MENU DRAWER : saare options ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menu">
+  <div class="drawer-head">
+    <div>
+      <h2 data-i18n="drawerTitle">सभी विकल्प</h2>
+      <p data-i18n="drawerSub">हर चीज़ एक जगह — जो चाहिए, वहाँ जाओ।</p>
+    </div>
+    <button type="button" class="icon-btn" id="drawerClose" data-i18n-aria="close" aria-label="बंद करें">
+      <svg><use href="#i-x"/></svg>
+    </button>
+  </div>
+
+  <div class="lang-row">
+    <b><svg width="17" height="17" style="vertical-align:-3px"><use href="#i-globe"/></svg>
+      <span data-i18n="langLabel">भाषा / Language</span></b>
+    <div class="lang-toggle" role="group" data-i18n-aria="langAria" aria-label="भाषा चुनें">
+      <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+
+  <div class="drawer-group">
+    <h3 data-i18n="gMain">मुख्य</h3>
+    <a class="drawer-link" href="#home" data-nav="home">
+      <span class="ic"><svg><use href="#i-home"/></svg></span>
+      <span><b data-i18n="navHome">घर</b><span data-i18n="dHomeD">शुरुआत और मुख्य बात</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#tools" data-nav="tools">
+      <span class="ic"><svg><use href="#i-grid"/></svg></span>
+      <span><b data-i18n="navTools">उपयोगी टूल्स</b><span data-i18n="dToolsD">सबसे उपयोगी चीज़ें एक नज़र में</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+
+  <div class="drawer-group">
+    <h3 data-i18n="gTools">टूल्स</h3>
+    <a class="drawer-link" href="#demo" data-nav="demo">
+      <span class="ic"><svg><use href="#i-scan"/></svg></span>
+      <span><b data-i18n="navDemo">ऑडिट डेमो</b><span data-i18n="dDemoD">फ़ोटो डालकर ऑडिट चलाओ</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#demo" data-nav="demo">
+      <span class="ic"><svg><use href="#i-hash"/></svg></span>
+      <span><b data-i18n="dPhoto">फ़ोटो की जाँच</b><span data-i18n="dPhotoD">SHA-256 हैश और C2PA मार्कर</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#scenarios" data-nav="scenarios">
+      <span class="ic"><svg><use href="#i-layers"/></svg></span>
+      <span><b data-i18n="navScen">परिस्थितियाँ</b><span data-i18n="dScenD">ईमानदार, लॉन्डरिंग और फ्रेमिंग</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#results" data-nav="results">
+      <span class="ic"><svg><use href="#i-chart"/></svg></span>
+      <span><b data-i18n="navResults">परिणाम</b><span data-i18n="dResultsD">पेपर के असली नंबर</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+
+  <div class="drawer-group">
+    <h3 data-i18n="gPaper">पेपर और जानकारी</h3>
+    <a class="drawer-link" href="#guide" data-nav="guide">
+      <span class="ic"><svg><use href="#i-compass"/></svg></span>
+      <span><b data-i18n="navGuide">मार्गदर्शन</b><span data-i18n="dGuideD">क्लैश मिले तो क्या करें</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#paper" data-nav="paper">
+      <span class="ic"><svg><use href="#i-file"/></svg></span>
+      <span><b data-i18n="navPaper">पेपर</b><span data-i18n="dPaperD">शीर्षक, लेखक और संस्थान</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+
+  <div class="drawer-group">
+    <h3 data-i18n="gApp">ऐप</h3>
+    <a class="drawer-link" href="#app" data-nav="app" data-tab="settings">
+      <span class="ic"><svg><use href="#i-gear"/></svg></span>
+      <span><b data-i18n="tabSettings">सेटिंग्स</b><span data-i18n="dSettingsD">भाषा, थीम और कट-लाइन</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#app" data-nav="app" data-tab="history">
+      <span class="ic"><svg><use href="#i-history"/></svg></span>
+      <span><b data-i18n="tabHistory">हिस्ट्री</b><span data-i18n="dHistoryD">इस सेशन के सेव किए ऑडिट</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#app" data-nav="app" data-tab="help">
+      <span class="ic"><svg><use href="#i-help"/></svg></span>
+      <span><b data-i18n="tabHelp">मदद</b><span data-i18n="dHelpD">आम सवालों के जवाब</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#app" data-nav="app" data-tab="about">
+      <span class="ic"><svg><use href="#i-info"/></svg></span>
+      <span><b data-i18n="tabAbout">ऐप के बारे में</b><span data-i18n="dAboutD">ऐप, पेपर और लेखक</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    <a class="drawer-link" href="#app" data-nav="app" data-tab="report">
+      <span class="ic"><svg><use href="#i-report"/></svg></span>
+      <span><b data-i18n="tabReport">रिपोर्ट</b><span data-i18n="dReportD">ऑडिट रिपोर्ट कॉपी या डाउनलोड करो</span></span>
+      <svg class="arr" width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+
+  <p class="drawer-note" data-i18n="drawerNote">यह डेमो सिमुलेशन है — असली C2PA जाँच और वॉटरमार्क डिकोडर सर्वर पर चलते हैं।</p>
+</aside>
+
+<header class="hero" id="home">
+  <div class="wrap hero-in">
+    <div>
+      <span class="pill"><span class="dot"></span> <span data-i18n="pill">लाइव डेमो · सिमुलेशन</span></span>
+      <h1 data-i18n-html="h1">फ़ोटो सच बोल रही है,<br>या <span class="hl">वॉटरमार्क झूठ?</span></h1>
+      <p class="lead" data-i18n-html="lead">एक फ़ोटो पर C2PA मैनिफेस्ट कहे “इंसान ने बनाई” और छिपा AI वॉटरमार्क कहे
+        “मशीन ने बनाई” — तो सच क्या है? यह डेमो वही <b>Integrity Clash</b> दिखाता है,
+        जिसे हमारे पेपर ने नापा है।</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="#demo" data-i18n="cta1">▶&nbsp; ऑडिट चलाकर देखो</a>
+        <a class="btn btn-ghost" href="#results" data-i18n="cta2">पेपर के नंबर</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>1,600</b><span data-i18n="hs1">फ़ोटो + AI इमेज टेस्ट</span></div>
+        <div><b>4</b><span data-i18n="hs2">वॉटरमार्क स्कीम</span></div>
+        <div><b>12</b><span data-i18n="hs3">एडिट / हमले</span></div>
+        <div><b>24%</b><span data-i18n="hs4">नकली वॉटरमार्क सफल</span></div>
+      </div>
+    </div>
+
+    <div class="audit-card" aria-hidden="true">
+      <div class="top"><b data-i18n="cardTitle">क्रॉस-लेयर ऑडिट</b><span class="live" data-i18n="scanning">● स्कैन हो रहा है</span></div>
+      <div class="scanbox"><canvas id="heroCanvas" width="640" height="400"></canvas><div class="scanline"></div></div>
+      <div class="signal"><div><b data-i18n="sig1">C2PA मैनिफेस्ट</b><small data-i18n="sig1sub">सिग्नेचर सही · दावा पढ़ा गया</small></div>
+        <span class="tag human" data-i18n="sig1tag">“इंसान”</span></div>
+      <div class="signal"><div><b data-i18n="sig2">AI वॉटरमार्क</b><small data-i18n="sig2sub">PixelSeal · 228/256 बिट मिले</small></div>
+        <span class="tag ai" data-i18n="sig2tag">89% मैच</span></div>
+      <div class="clash-bar" data-i18n="clashBar">⚠️ क्लैश मिला — पर यह फ़ैसला नहीं, जाँच की शुरुआत है।</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- QUICK TOOLS -->
+  <section id="tools">
+    <div class="sec-head reveal">
+      <h2 data-i18n="toolsH">उपयोगी चीज़ें, एक जगह</h2>
+      <p data-i18n="toolsP">जो काम सबसे ज़्यादा आएगा, वह सबसे ऊपर। किसी भी टाइल पर टैप करो और सीधे वहाँ पहुँचो।</p>
+    </div>
+    <div class="tools reveal">
+      <a class="tool" href="#demo">
+        <span class="ic"><svg><use href="#i-scan"/></svg></span>
+        <b data-i18n="t1">फ़ोटो ऑडिट</b>
+        <span data-i18n="t1d">अपनी फ़ोटो डालो, दोनों सिग्नल सेट करो, फ़ैसला देखो।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#demo">
+        <span class="ic"><svg><use href="#i-hash"/></svg></span>
+        <b data-i18n="t2">हैश + मार्कर जाँच</b>
+        <span data-i18n="t2d">फ़ाइल का SHA-256 हैश और C2PA मार्कर, ब्राउज़र में ही।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#scenarios">
+        <span class="ic"><svg><use href="#i-layers"/></svg></span>
+        <b data-i18n="t3">चार परिस्थितियाँ</b>
+        <span data-i18n="t3d">ईमानदार, लॉन्डरिंग और फ्रेमिंग एक टैप में।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#results">
+        <span class="ic"><svg><use href="#i-chart"/></svg></span>
+        <b data-i18n="t4">पेपर के नंबर</b>
+        <span data-i18n="t4d">1,600 टेस्ट के असली परिणाम और चारों वॉटरमार्क की ताक़त।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#guide">
+        <span class="ic"><svg><use href="#i-alert"/></svg></span>
+        <b data-i18n="t5">क्लैश मिले तो?</b>
+        <span data-i18n="t5d">इल्ज़ाम से पहले तीन कदम — पेपर की सलाह।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#paper">
+        <span class="ic"><svg><use href="#i-file"/></svg></span>
+        <b data-i18n="t6">पेपर और लेखक</b>
+        <span data-i18n="t6d">शीर्षक, लेखक और संस्थान की जानकारी।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#app" data-tab="settings">
+        <span class="ic"><svg><use href="#i-gear"/></svg></span>
+        <b data-i18n="tabSettings">सेटिंग्स</b>
+        <span data-i18n="t7d">भाषा, लाइट/डार्क थीम, एनिमेशन और कट-लाइन अपने हिसाब से रखो।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#app" data-tab="history">
+        <span class="ic"><svg><use href="#i-history"/></svg></span>
+        <b data-i18n="tabHistory">हिस्ट्री</b>
+        <span data-i18n="t8d">जो ऑडिट सेव किए, वे यहाँ मिलेंगे — सिर्फ़ इस सेशन के लिए।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+      <a class="tool" href="#app" data-tab="help">
+        <span class="ic"><svg><use href="#i-help"/></svg></span>
+        <b data-i18n="tabHelp">मदद</b>
+        <span data-i18n="t9d">C2PA, वॉटरमार्क और क्लैश पर आम सवालों के आसान जवाब।</span>
+        <span class="go" data-i18n="go">खोलो →</span></a>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo">
+    <div class="sec-head reveal">
+      <h2 data-i18n="demoH">खुद ऑडिट चलाकर देखो</h2>
+      <p data-i18n-html="demoP">अपनी फ़ोटो डालो, फिर मैनिफेस्ट का दावा और वॉटरमार्क का सिग्नल बदल-बदलकर देखो
+        कि फ़ैसला कैसे बदलता है। यह <b>डेमो सिमुलेशन</b> है — असली C2PA जाँच और
+        वॉटरमार्क डिकोडर सर्वर पर चलते हैं।</p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="left">
+        <p class="step"><i>1</i> <span data-i18n="step1">फ़ोटो चुनो</span></p>
+        <div class="drop" id="drop" role="button" tabindex="0" data-i18n-aria="dropAria" aria-label="फ़ोटो अपलोड करो">
+          <canvas id="preview" width="640" height="420"></canvas>
+          <img id="previewImg" data-i18n-alt="previewAlt" alt="तुम्हारी अपलोड की हुई फ़ोटो का प्रीव्यू" hidden>
+          <p class="hint" data-i18n-html="dropHint"><b>फ़ोटो यहाँ टैप करके चुनो</b> या खींचकर छोड़ो<br>
+            फ़ोटो ब्राउज़र से बाहर नहीं जाती।</p>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="facts" id="facts">
+          <div><span data-i18n="fFile">फ़ाइल</span><b id="fName">sample-photo (डेमो)</b></div>
+          <div><span data-i18n="fSize">आकार</span><b id="fSize">—</b></div>
+          <div><span data-i18n="fHash">SHA-256 हैश</span><b id="fHash">—</b></div>
+          <div><span data-i18n="fC2pa">फ़ाइल में C2PA मार्कर</span><b id="fC2pa">—</b></div>
+        </div>
+        <p class="note" data-i18n="note">हैश और C2PA मार्कर की जाँच तुम्हारे ब्राउज़र में असल में होती है।
+          मार्कर मिलना मतलब फ़ाइल में मैनिफेस्ट के निशान हैं — पूरी सिग्नेचर जाँच
+          इस डेमो में नहीं होती।</p>
+      </div>
+
+      <div>
+        <p class="step"><i>2</i> <span data-i18n="step2">दोनों सिग्नल सेट करो</span></p>
+
+        <label class="fld" data-i18n="claimLabel">C2PA मैनिफेस्ट क्या कहता है?</label>
+        <div class="seg" id="claimSeg">
+          <button type="button" data-claim="human" aria-pressed="true">🧑 <span data-i18n="cHuman">इंसान</span></button>
+          <button type="button" data-claim="ai" aria-pressed="false">🤖 <span data-i18n="cAi">AI</span></button>
+          <button type="button" data-claim="none" aria-pressed="false">∅ <span data-i18n="cNone">कुछ नहीं</span></button>
+          <button type="button" data-claim="invalid" aria-pressed="false">✕ <span data-i18n="cInvalid">अमान्य</span></button>
+        </div>
+
+        <label class="fld" for="scheme" data-i18n="schemeLabel">वॉटरमार्क स्कीम</label>
+        <select id="scheme">
+          <option value="pixelseal" selected data-i18n="opt1">PixelSeal — 256 बिट · सबसे मज़बूत (98% पहचान)</option>
+          <option value="trustmark" data-i18n="opt2">TrustMark — 100 बिट · 83% पहचान</option>
+          <option value="dwtdctsvd" data-i18n="opt3">dwtDctSvd — 48 बिट · 45% पहचान</option>
+          <option value="dwtdct" data-i18n="opt4">dwtDct — 48 बिट · सबसे कमज़ोर (24% पहचान)</option>
+        </select>
+
+        <label class="fld" for="agree" data-i18n-html="agreeLabel">वॉटरमार्क के कितने बिट मिले? <span style="color:var(--muted);font-weight:500">(बिट मैच)</span></label>
+        <div class="slider-row">
+          <input type="range" id="agree" min="30" max="100" value="89" step="1">
+          <span class="val" id="agreeVal">89%</span>
+        </div>
+        <div class="bits" id="bits" aria-hidden="true"></div>
+
+        <label class="fld" for="cut" data-i18n="cutLabel">फ़ैसले की कट-लाइन (threshold)</label>
+        <div class="slider-row">
+          <input type="range" id="cut" min="55" max="95" value="75" step="1">
+          <span class="val" id="cutVal">75%</span>
+        </div>
+
+        <div class="meter" aria-hidden="true">
+          <div class="fill" id="meterFill"></div>
+          <div class="cut" id="meterCut"></div>
+        </div>
+        <div class="meter-labels"><span data-i18n="meterLeft">50% = सिर्फ़ संयोग</span><span id="cutLabel">कट 75%</span><span>100%</span></div>
+
+        <div class="verdict clash" id="verdict" role="status" aria-live="polite">
+          <h3 id="vTitle">⚠️ Integrity Clash</h3>
+          <p id="vText"></p>
+          <div class="score-row">
+            <div class="score"><span data-i18n="scoreL">ऑडिट स्कोर · log₁₀ Λ</span><b id="vScore">—</b></div>
+            <div class="score"><span data-i18n="fixedL">तय 75% नियम</span><b id="vFixed">—</b></div>
+            <div class="score"><span data-i18n="forgeL">नकली वॉटरमार्क का ख़तरा</span><b id="vForge">—</b></div>
+          </div>
+          <button type="button" class="btn btn-outline save-hist" id="saveHist">
+            <svg width="18" height="18"><use href="#i-history"/></svg>
+            <span data-i18n="saveHist">हिस्ट्री में सेव करो</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section id="scenarios">
+    <div class="sec-head reveal">
+      <h2 data-i18n="scenH">चार हालात, एक ही सवाल</h2>
+      <p data-i18n-html="scenP">पेपर की चार हालातें। किसी पर टैप करो — ऊपर वाला ऑडिट वैसा ही सेट हो जाएगा।
+        ध्यान दो: <b>लॉन्डरिंग और फ्रेमिंग बिल्कुल एक जैसे दिखते हैं।</b></p>
+    </div>
+    <div class="scen reveal" id="scen">
+      <button type="button" data-s="honest" aria-pressed="false">
+        <span class="ic">📷</span><b data-i18n="s1t">ईमानदार इंसान</b>
+        <span class="d" data-i18n="s1d">असली फ़ोटो, सच्चा मैनिफेस्ट, कोई वॉटरमार्क नहीं। क्लैश नहीं आना चाहिए।</span></button>
+      <button type="button" data-s="honestai" aria-pressed="false">
+        <span class="ic">🤖</span><b data-i18n="s2t">ईमानदार AI</b>
+        <span class="d" data-i18n="s2d">AI इमेज, मैनिफेस्ट भी AI कहता है, वॉटरमार्क भी है। दोनों एक बात।</span></button>
+      <button type="button" data-s="launder" aria-pressed="true">
+        <span class="ic">🧺</span><b data-i18n="s3t">लॉन्डरिंग</b>
+        <span class="d" data-i18n="s3d">AI इमेज को “इंसान” बोलकर साइन कर दिया। वॉटरमार्क सच बता रहा है।</span></button>
+      <button type="button" data-s="frame" aria-pressed="false">
+        <span class="ic">🎭</span><b data-i18n="s4t">फ्रेमिंग</b>
+        <span class="d" data-i18n="s4d">असली फ़ोटो पर किसी ने नकली AI वॉटरमार्क चिपका दिया। फ़ोटोग्राफ़र बेक़सूर है।</span></button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results">
+    <div class="sec-head reveal">
+      <h2 data-i18n="resH">पेपर ने असल में क्या नापा</h2>
+      <p data-i18n="resP">400 असली फ़ोटो (2019 से पहले की), 400 AI इमेज, 800 और फ़ोटो ग़लत-अलार्म जाँच के लिए —
+        4 वॉटरमार्क, 12 एडिट। ये नंबर डेमो के नहीं, पेपर के प्रयोग के हैं।</p>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><b>61.6<em>% → </em>62.8<em>%</em></b>
+        <span data-i18n="st1">लॉन्डर की गई AI पकड़ने की ताक़त — तय नियम से कैलिब्रेटेड ऑडिट स्कोर तक। सुधार असली है, पर छोटा।</span></div>
+      <div class="stat"><b>1<em>/800</em></b>
+        <span data-i18n="st2">ईमानदार फ़ोटो पर ग़लत क्लैश (तय नियम)। ऑडिट स्कोर पर 4/800 — दोनों सुरक्षित।</span></div>
+      <div class="stat"><b>24<em>%</em></b>
+        <span data-i18n="st3">सिर्फ़ एक AI इमेज से नॉइज़ कॉपी करके असली फ़ोटो पर लगाने से इतनी फ़ोटो क्लैश दिखाने लगती हैं।</span></div>
+      <div class="stat"><b>84–100<em>%</em></b>
+        <span data-i18n="st4">जो एम्बेडर चला सकता है, उसका नकली वॉटरमार्क लगभग हमेशा सफल होता है।</span></div>
+    </div>
+
+    <div class="bars reveal">
+      <h3 data-i18n="barsH">वॉटरमार्क ही सबसे बड़ा फ़र्क़ है</h3>
+      <p data-i18n="barsP">12 एडिट के बाद लॉन्डर की गई AI इमेज कितनी बार पकड़ी गई — स्कीम के हिसाब से।
+        नियम बदलने से 1.2 पॉइंट मिला; वॉटरमार्क बदलने से 74 पॉइंट।</p>
+      <div id="barList"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="guide">
+    <div class="sec-head reveal">
+      <h2 data-i18n="howH">क्लैश मिले तो क्या करें?</h2>
+      <p data-i18n="howP">पेपर का सीधा जवाब: क्लैश जाँच शुरू करता है, ख़त्म नहीं करता।</p>
+    </div>
+    <div class="how reveal">
+      <article><span class="n">01</span><h3 data-i18n="h1t">असली फ़ाइल माँगो</h3>
+        <p data-i18n="h1d">ओरिजिनल फ़ाइल और साइनर की पहचान देखो। एडिट के बाद साइन हुआ है या पहले —
+          यही सबसे पहला सवाल है।</p></article>
+      <article><span class="n">02</span><h3 data-i18n="h2t">जेनरेटर से पूछो</h3>
+        <p data-i18n="h2d">वॉटरमार्क किस स्कीम का है और उसका नकली बनने का रेट कितना है —
+          यह जाने बिना इल्ज़ाम मत लगाओ।</p></article>
+      <article><span class="n">03</span><h3 data-i18n="h3t">स्कोर रिपोर्ट करो</h3>
+        <p data-i18n="h3d">“नकली / असली” की मोहर की जगह मैनिफेस्ट की हालत, ऑडिट स्कोर और
+          टेस्ट किए गए वॉटरमार्क लिखो।</p></article>
+    </div>
+  </section>
+
+  <!-- APP OPTIONS -->
+  <section id="app">
+    <div class="sec-head reveal">
+      <h2 data-i18n="appH">ऐप विकल्प</h2>
+      <p data-i18n="appP">सेटिंग्स, हिस्ट्री, मदद, ऐप की जानकारी और रिपोर्ट — सब एक जगह, असली ऐप की तरह।</p>
+    </div>
+
+    <div class="app-shell reveal">
+      <div class="app-tabs" role="tablist">
+        <button type="button" role="tab" data-tabbtn="settings" aria-selected="true">
+          <svg><use href="#i-gear"/></svg><span data-i18n="tabSettings">सेटिंग्स</span></button>
+        <button type="button" role="tab" data-tabbtn="history" aria-selected="false">
+          <svg><use href="#i-history"/></svg><span data-i18n="tabHistory">हिस्ट्री</span></button>
+        <button type="button" role="tab" data-tabbtn="help" aria-selected="false">
+          <svg><use href="#i-help"/></svg><span data-i18n="tabHelp">मदद</span></button>
+        <button type="button" role="tab" data-tabbtn="about" aria-selected="false">
+          <svg><use href="#i-info"/></svg><span data-i18n="tabAbout">ऐप के बारे में</span></button>
+        <button type="button" role="tab" data-tabbtn="report" aria-selected="false">
+          <svg><use href="#i-report"/></svg><span data-i18n="tabReport">रिपोर्ट</span></button>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="app-panel" data-panel="settings">
+        <div class="set-row">
+          <div><b data-i18n="langLabel">भाषा / Language</b>
+            <span class="d" data-i18n="setLangD">पूरी ऐप की भाषा बदलो — हिंदी या English।</span></div>
+          <div class="lang-toggle" role="group" data-i18n-aria="langAria" aria-label="भाषा चुनें">
+            <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+            <button type="button" data-lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="setTheme">थीम</b>
+            <span class="d" data-i18n="setThemeD">ऑटो मतलब फ़ोन की सेटिंग के हिसाब से।</span></div>
+          <div class="pill-seg" id="themeSeg" role="group" data-i18n-aria="setTheme" aria-label="थीम">
+            <button type="button" data-theme="auto" aria-pressed="true" data-i18n="themeAuto">ऑटो</button>
+            <button type="button" data-theme="light" aria-pressed="false" data-i18n="themeLight">लाइट</button>
+            <button type="button" data-theme="dark" aria-pressed="false" data-i18n="themeDark">डार्क</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="setAnim">एनिमेशन</b>
+            <span class="d" data-i18n="setAnimD">स्कैन लाइन और हलचल वाले असर चालू या बंद करो।</span></div>
+          <div class="pill-seg" id="animSeg" role="group" data-i18n-aria="setAnim" aria-label="एनिमेशन">
+            <button type="button" data-anim="on" aria-pressed="true" data-i18n="animOn">चालू</button>
+            <button type="button" data-anim="off" aria-pressed="false" data-i18n="animOff">बंद</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="cutLabel">फ़ैसले की कट-लाइन (threshold)</b>
+            <span class="d" data-i18n="setCutD">यही कट-लाइन ऊपर ऑडिट डेमो में भी बदल जाएगी।</span></div>
+          <div class="set-slider">
+            <input type="range" id="setCut" min="55" max="95" value="75" step="1"
+              data-i18n-aria="cutLabel" aria-label="फ़ैसले की कट-लाइन (threshold)">
+            <span class="val" id="setCutVal">75%</span>
+          </div>
+        </div>
+        <p class="panel-note" data-i18n="settingsNote">सेटिंग्स सिर्फ़ इस सेशन के लिए हैं — पेज रिफ़्रेश करने पर वापस पहले जैसी हो जाएँगी।</p>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="app-panel" data-panel="history" hidden>
+        <ul class="hist-list" id="histList"></ul>
+        <div class="hist-empty" id="histEmpty" data-i18n="histEmpty">अभी कोई ऑडिट सेव नहीं है। ऊपर ऑडिट चलाओ और “हिस्ट्री में सेव करो” दबाओ।</div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-outline" id="clearHist" hidden>
+            <span data-i18n="clearHist">हिस्ट्री साफ़ करो</span></button>
+        </div>
+        <p class="panel-note" data-i18n="histNote">हिस्ट्री सिर्फ़ इस सेशन में रहती है — पेज बंद या रिफ़्रेश करने पर मिट जाएगी।</p>
+      </div>
+
+      <!-- HELP -->
+      <div class="app-panel faq" data-panel="help" hidden>
+        <details><summary data-i18n="q1">यह ऐप कैसे इस्तेमाल करूँ?</summary>
+          <p data-i18n="a1">ऊपर ऑडिट डेमो में अपनी फ़ोटो डालो, मैनिफेस्ट का दावा और वॉटरमार्क के बिट सेट करो, फिर फ़ैसला देखो। चार परिस्थितियाँ एक टैप में तैयार हालात देती हैं। पसंद आए तो ऑडिट हिस्ट्री में सेव करो और रिपोर्ट कॉपी या डाउनलोड करो।</p></details>
+        <details><summary data-i18n="q2">C2PA क्या है?</summary>
+          <p data-i18n="a2">C2PA एक खुला मानक है जिसमें फ़ोटो के साथ एक साइन किया हुआ मैनिफेस्ट जुड़ता है — किसने बनाई, किस टूल से, और क्या एडिट हुए। सिग्नेचर सही हो तो दावा भरोसेमंद है, पर दावा झूठा भी साइन हो सकता है।</p></details>
+        <details><summary data-i18n="q3">AI वॉटरमार्क क्या है?</summary>
+          <p data-i18n="a3">AI जेनरेटर इमेज के पिक्सेल में एक छिपा संकेत डाल सकता है। डिकोडर उसके बिट पढ़ता है — जितने ज़्यादा बिट मिलें, उतना मज़बूत संकेत कि इमेज AI से बनी है। पर वॉटरमार्क मिटाया भी जा सकता है और नकली भी लगाया जा सकता है।</p></details>
+        <details><summary data-i18n="q4">क्लैश मिले तो क्या मतलब है?</summary>
+          <p data-i18n="a4">क्लैश मतलब दोनों सिग्नल आपस में टकरा रहे हैं — मैनिफेस्ट कुछ और कहता है, वॉटरमार्क कुछ और। यह लॉन्डरिंग भी हो सकता है और फ्रेमिंग भी। इसलिए क्लैश जाँच शुरू करता है, फ़ैसला नहीं सुनाता।</p></details>
+        <details><summary data-i18n="q5">क्या यह असली जाँच है?</summary>
+          <p data-i18n="a5">नहीं — यह साफ़ तौर पर एक डेमो सिमुलेशन है। फ़ाइल का SHA-256 हैश और C2PA मार्कर की खोज तुम्हारे ब्राउज़र में असल में होती है, पर पूरी C2PA सिग्नेचर जाँच और वॉटरमार्क डिकोडर सर्वर पर चलते हैं, इस पेज में नहीं।</p></details>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="app-panel" data-panel="about" hidden>
+        <span class="demo-badge">⚠️ <span data-i18n="aboutDemo">डेमो सिमुलेशन — असली ऑडिट नहीं</span></span>
+        <div class="about-grid">
+          <div class="about-box">
+            <h3 data-i18n="brand">क्लैश ऑडिट</h3>
+            <p data-i18n="aboutWhat">यह ऐप दिखाता है कि जब C2PA मैनिफेस्ट और AI वॉटरमार्क आपस में टकराएँ तो क्या होता है, और ऐसे क्लैश को कितना भरोसा देना चाहिए।</p>
+            <p style="margin-top:10px"><b data-i18n="aboutVersion">संस्करण</b>: Demo 1.0</p>
+          </div>
+          <div class="about-box">
+            <h3 data-i18n="paperLabel">पेपर</h3>
+            <p><b>A Clash Is Not a Verdict</b> — Calibrated Cross-Layer Auditing of C2PA Manifests and AI Watermarks under Editing and Watermark Forgery.</p>
+            <p style="margin-top:10px"><b data-i18n="aboutAuthors">लेखक</b>: Gautam Sahu · Dr. Rajeev Kumar Singh<br>
+              <span data-i18n="affil">स्कूल ऑफ़ इन्फ़ॉर्मेशन टेक्नोलॉजी, MITS DU ग्वालियर।</span></p>
+          </div>
+        </div>
+        <p class="panel-note" data-i18n="footerNote">यह पेज एक डेमो सिमुलेशन है; असली ऑडिट के लिए C2PA वैलिडेटर और वॉटरमार्क डिकोडर सर्वर पर चलते हैं।</p>
+      </div>
+
+      <!-- REPORT -->
+      <div class="app-panel" data-panel="report" hidden>
+        <p class="panel-note" style="margin:0 0 14px" data-i18n="reportP">मौजूदा ऑडिट की रिपोर्ट तैयार है — कॉपी करके कहीं भी भेजो, या फ़ाइल डाउनलोड कर लो।</p>
+        <pre class="report-pre" id="reportPre"></pre>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-blue" id="copyReport">
+            <span data-i18n="copyReport">रिपोर्ट कॉपी करो</span></button>
+          <button type="button" class="btn btn-outline" id="downloadReport">
+            <span data-i18n="downloadReport">रिपोर्ट डाउनलोड करो (.txt)</span></button>
+        </div>
+        <p class="panel-note" id="copyFeedback" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer id="paper">
+    <b data-i18n="paperLabel">पेपर</b> — <b>A Clash Is Not a Verdict</b> — Calibrated Cross-Layer Auditing of C2PA Manifests and AI
+    Watermarks under Editing and Watermark Forgery.<br>
+    Gautam Sahu · Dr. Rajeev Kumar Singh — <span data-i18n="affil">स्कूल ऑफ़ इन्फ़ॉर्मेशन टेक्नोलॉजी, MITS DU ग्वालियर।</span><br>
+    <span data-i18n="footerNote">यह पेज एक डेमो सिमुलेशन है; असली ऑडिट के लिए C2PA वैलिडेटर और वॉटरमार्क डिकोडर
+    सर्वर पर चलते हैं।</span>
+  </footer>
+</main>
+
+<!-- mobile bottom navigation -->
+<nav class="bottomnav" aria-label="Bottom">
+  <a href="#home" data-nav="home"><svg><use href="#i-home"/></svg><span data-i18n="navHome">घर</span></a>
+  <a href="#demo" data-nav="demo"><svg><use href="#i-scan"/></svg><span data-i18n="bAudit">ऑडिट</span></a>
+  <a href="#scenarios" data-nav="scenarios"><svg><use href="#i-layers"/></svg><span data-i18n="bScen">हालात</span></a>
+  <a href="#results" data-nav="results"><svg><use href="#i-chart"/></svg><span data-i18n="navResults">परिणाम</span></a>
+  <button type="button" id="bottomMenuBtn"><svg><use href="#i-menu"/></svg><span data-i18n="menu">मेनू</span></button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ================= LANGUAGE : Hindi / English ================= */
+  var STR = {
+    hi: {
+      title:"C2PA वॉटरमार्क ऑडिट डेमो",
+      brand:"क्लैश ऑडिट", brandSub:"C2PA · वॉटरमार्क जाँच",
+      navHome:"घर", navTools:"उपयोगी टूल्स", navDemo:"ऑडिट डेमो", navScen:"परिस्थितियाँ",
+      navResults:"परिणाम", navGuide:"मार्गदर्शन", navPaper:"पेपर",
+      bAudit:"ऑडिट", bScen:"हालात", menu:"मेनू", close:"बंद करें",
+      langAria:"भाषा चुनें", langLabel:"भाषा / Language",
+      drawerTitle:"सभी विकल्प", drawerSub:"हर चीज़ एक जगह — जो चाहिए, वहाँ जाओ।",
+      gMain:"मुख्य", gTools:"टूल्स", gPaper:"पेपर और जानकारी",
+      dHomeD:"शुरुआत और मुख्य बात", dToolsD:"सबसे उपयोगी चीज़ें एक नज़र में",
+      dDemoD:"फ़ोटो डालकर ऑडिट चलाओ", dPhoto:"फ़ोटो की जाँच", dPhotoD:"SHA-256 हैश और C2PA मार्कर",
+      dScenD:"ईमानदार, लॉन्डरिंग और फ्रेमिंग", dResultsD:"पेपर के असली नंबर",
+      dGuideD:"क्लैश मिले तो क्या करें", dPaperD:"शीर्षक, लेखक और संस्थान",
+      drawerNote:"यह डेमो सिमुलेशन है — असली C2PA जाँच और वॉटरमार्क डिकोडर सर्वर पर चलते हैं।",
+      pill:"लाइव डेमो · सिमुलेशन",
+      h1:'फ़ोटो सच बोल रही है,<br>या <span class="hl">वॉटरमार्क झूठ?</span>',
+      lead:"एक फ़ोटो पर C2PA मैनिफेस्ट कहे “इंसान ने बनाई” और छिपा AI वॉटरमार्क कहे “मशीन ने बनाई” — तो सच क्या है? यह डेमो वही <b>Integrity Clash</b> दिखाता है, जिसे हमारे पेपर ने नापा है।",
+      cta1:"▶  ऑडिट चलाकर देखो", cta2:"पेपर के नंबर",
+      hs1:"फ़ोटो + AI इमेज टेस्ट", hs2:"वॉटरमार्क स्कीम", hs3:"एडिट / हमले", hs4:"नकली वॉटरमार्क सफल",
+      cardTitle:"क्रॉस-लेयर ऑडिट", scanning:"● स्कैन हो रहा है",
+      sig1:"C2PA मैनिफेस्ट", sig1sub:"सिग्नेचर सही · दावा पढ़ा गया", sig1tag:"“इंसान”",
+      sig2:"AI वॉटरमार्क", sig2sub:"PixelSeal · 228/256 बिट मिले", sig2tag:"89% मैच",
+      clashBar:"⚠️ क्लैश मिला — पर यह फ़ैसला नहीं, जाँच की शुरुआत है।",
+      toolsH:"उपयोगी चीज़ें, एक जगह",
+      toolsP:"जो काम सबसे ज़्यादा आएगा, वह सबसे ऊपर। किसी भी टाइल पर टैप करो और सीधे वहाँ पहुँचो।",
+      t1:"फ़ोटो ऑडिट", t1d:"अपनी फ़ोटो डालो, दोनों सिग्नल सेट करो, फ़ैसला देखो।",
+      t2:"हैश + मार्कर जाँच", t2d:"फ़ाइल का SHA-256 हैश और C2PA मार्कर, ब्राउज़र में ही।",
+      t3:"चार परिस्थितियाँ", t3d:"ईमानदार, लॉन्डरिंग और फ्रेमिंग एक टैप में।",
+      t4:"पेपर के नंबर", t4d:"1,600 टेस्ट के असली परिणाम और चारों वॉटरमार्क की ताक़त।",
+      t5:"क्लैश मिले तो?", t5d:"इल्ज़ाम से पहले तीन कदम — पेपर की सलाह।",
+      t6:"पेपर और लेखक", t6d:"शीर्षक, लेखक और संस्थान की जानकारी।",
+      go:"खोलो →",
+      demoH:"खुद ऑडिट चलाकर देखो",
+      demoP:"अपनी फ़ोटो डालो, फिर मैनिफेस्ट का दावा और वॉटरमार्क का सिग्नल बदल-बदलकर देखो कि फ़ैसला कैसे बदलता है। यह <b>डेमो सिमुलेशन</b> है — असली C2PA जाँच और वॉटरमार्क डिकोडर सर्वर पर चलते हैं।",
+      step1:"फ़ोटो चुनो", dropAria:"फ़ोटो अपलोड करो",
+      previewAlt:"तुम्हारी अपलोड की हुई फ़ोटो का प्रीव्यू",
+      dropHint:"<b>फ़ोटो यहाँ टैप करके चुनो</b> या खींचकर छोड़ो<br>फ़ोटो ब्राउज़र से बाहर नहीं जाती।",
+      fFile:"फ़ाइल", fSize:"आकार", fHash:"SHA-256 हैश", fC2pa:"फ़ाइल में C2PA मार्कर",
+      sampleFile:"sample-photo (डेमो)",
+      note:"हैश और C2PA मार्कर की जाँच तुम्हारे ब्राउज़र में असल में होती है। मार्कर मिलना मतलब फ़ाइल में मैनिफेस्ट के निशान हैं — पूरी सिग्नेचर जाँच इस डेमो में नहीं होती।",
+      step2:"दोनों सिग्नल सेट करो",
+      claimLabel:"C2PA मैनिफेस्ट क्या कहता है?",
+      cHuman:"इंसान", cAi:"AI", cNone:"कुछ नहीं", cInvalid:"अमान्य",
+      schemeLabel:"वॉटरमार्क स्कीम",
+      opt1:"PixelSeal — 256 बिट · सबसे मज़बूत (98% पहचान)",
+      opt2:"TrustMark — 100 बिट · 83% पहचान",
+      opt3:"dwtDctSvd — 48 बिट · 45% पहचान",
+      opt4:"dwtDct — 48 बिट · सबसे कमज़ोर (24% पहचान)",
+      agreeLabel:'वॉटरमार्क के कितने बिट मिले? <span style="color:var(--muted);font-weight:500">(बिट मैच)</span>',
+      cutLabel:"फ़ैसले की कट-लाइन (threshold)",
+      meterLeft:"50% = सिर्फ़ संयोग",
+      scoreL:"ऑडिट स्कोर · log₁₀ Λ", fixedL:"तय 75% नियम", forgeL:"नकली वॉटरमार्क का ख़तरा",
+      bitsSuffix:"बिट मिले", cutPrefix:"कट", fixedClash:"क्लैश", fixedNone:"क्लैश नहीं",
+      computing:"गिन रहे हैं…", checking:"देख रहे हैं…",
+      markerFound:"मार्कर मिला ✓", markerNot:"मार्कर नहीं मिला",
+      notImage:"यह इमेज फ़ाइल नहीं है",
+      scenH:"चार हालात, एक ही सवाल",
+      scenP:"पेपर की चार हालातें। किसी पर टैप करो — ऊपर वाला ऑडिट वैसा ही सेट हो जाएगा। ध्यान दो: <b>लॉन्डरिंग और फ्रेमिंग बिल्कुल एक जैसे दिखते हैं।</b>",
+      s1t:"ईमानदार इंसान", s1d:"असली फ़ोटो, सच्चा मैनिफेस्ट, कोई वॉटरमार्क नहीं। क्लैश नहीं आना चाहिए।",
+      s2t:"ईमानदार AI", s2d:"AI इमेज, मैनिफेस्ट भी AI कहता है, वॉटरमार्क भी है। दोनों एक बात।",
+      s3t:"लॉन्डरिंग", s3d:"AI इमेज को “इंसान” बोलकर साइन कर दिया। वॉटरमार्क सच बता रहा है।",
+      s4t:"फ्रेमिंग", s4d:"असली फ़ोटो पर किसी ने नकली AI वॉटरमार्क चिपका दिया। फ़ोटोग्राफ़र बेक़सूर है।",
+      resH:"पेपर ने असल में क्या नापा",
+      resP:"400 असली फ़ोटो (2019 से पहले की), 400 AI इमेज, 800 और फ़ोटो ग़लत-अलार्म जाँच के लिए — 4 वॉटरमार्क, 12 एडिट। ये नंबर डेमो के नहीं, पेपर के प्रयोग के हैं।",
+      st1:"लॉन्डर की गई AI पकड़ने की ताक़त — तय नियम से कैलिब्रेटेड ऑडिट स्कोर तक। सुधार असली है, पर छोटा।",
+      st2:"ईमानदार फ़ोटो पर ग़लत क्लैश (तय नियम)। ऑडिट स्कोर पर 4/800 — दोनों सुरक्षित।",
+      st3:"सिर्फ़ एक AI इमेज से नॉइज़ कॉपी करके असली फ़ोटो पर लगाने से इतनी फ़ोटो क्लैश दिखाने लगती हैं।",
+      st4:"जो एम्बेडर चला सकता है, उसका नकली वॉटरमार्क लगभग हमेशा सफल होता है।",
+      barsH:"वॉटरमार्क ही सबसे बड़ा फ़र्क़ है",
+      barsP:"12 एडिट के बाद लॉन्डर की गई AI इमेज कितनी बार पकड़ी गई — स्कीम के हिसाब से। नियम बदलने से 1.2 पॉइंट मिला; वॉटरमार्क बदलने से 74 पॉइंट।",
+      howH:"क्लैश मिले तो क्या करें?",
+      howP:"पेपर का सीधा जवाब: क्लैश जाँच शुरू करता है, ख़त्म नहीं करता।",
+      h1t:"असली फ़ाइल माँगो",
+      h1d:"ओरिजिनल फ़ाइल और साइनर की पहचान देखो। एडिट के बाद साइन हुआ है या पहले — यही सबसे पहला सवाल है।",
+      h2t:"जेनरेटर से पूछो",
+      h2d:"वॉटरमार्क किस स्कीम का है और उसका नकली बनने का रेट कितना है — यह जाने बिना इल्ज़ाम मत लगाओ।",
+      h3t:"स्कोर रिपोर्ट करो",
+      h3d:"“नकली / असली” की मोहर की जगह मैनिफेस्ट की हालत, ऑडिट स्कोर और टेस्ट किए गए वॉटरमार्क लिखो।",
+      paperLabel:"पेपर",
+      affil:"स्कूल ऑफ़ इन्फ़ॉर्मेशन टेक्नोलॉजी, MITS DU ग्वालियर।",
+      footerNote:"यह पेज एक डेमो सिमुलेशन है; असली ऑडिट के लिए C2PA वैलिडेटर और वॉटरमार्क डिकोडर सर्वर पर चलते हैं।",
+      gApp:"ऐप",
+      tabSettings:"सेटिंग्स", tabHistory:"हिस्ट्री", tabHelp:"मदद", tabAbout:"ऐप के बारे में", tabReport:"रिपोर्ट",
+      dSettingsD:"भाषा, थीम और कट-लाइन", dHistoryD:"इस सेशन के सेव किए ऑडिट",
+      dHelpD:"आम सवालों के जवाब", dAboutD:"ऐप, पेपर और लेखक",
+      dReportD:"ऑडिट रिपोर्ट कॉपी या डाउनलोड करो",
+      t7d:"भाषा, लाइट/डार्क थीम, एनिमेशन और कट-लाइन अपने हिसाब से रखो।",
+      t8d:"जो ऑडिट सेव किए, वे यहाँ मिलेंगे — सिर्फ़ इस सेशन के लिए।",
+      t9d:"C2PA, वॉटरमार्क और क्लैश पर आम सवालों के आसान जवाब।",
+      appH:"ऐप विकल्प",
+      appP:"सेटिंग्स, हिस्ट्री, मदद, ऐप की जानकारी और रिपोर्ट — सब एक जगह, असली ऐप की तरह।",
+      setLangD:"पूरी ऐप की भाषा बदलो — हिंदी या English।",
+      setTheme:"थीम", setThemeD:"ऑटो मतलब फ़ोन की सेटिंग के हिसाब से।",
+      themeAuto:"ऑटो", themeLight:"लाइट", themeDark:"डार्क",
+      setAnim:"एनिमेशन", setAnimD:"स्कैन लाइन और हलचल वाले असर चालू या बंद करो।",
+      animOn:"चालू", animOff:"बंद",
+      setCutD:"यही कट-लाइन ऊपर ऑडिट डेमो में भी बदल जाएगी।",
+      settingsNote:"सेटिंग्स सिर्फ़ इस सेशन के लिए हैं — पेज रिफ़्रेश करने पर वापस पहले जैसी हो जाएँगी।",
+      saveHist:"हिस्ट्री में सेव करो", savedHist:"सेव हो गया ✓ हिस्ट्री में देखो",
+      histEmpty:"अभी कोई ऑडिट सेव नहीं है। ऊपर ऑडिट चलाओ और “हिस्ट्री में सेव करो” दबाओ।",
+      clearHist:"हिस्ट्री साफ़ करो", removeEntry:"यह ऑडिट हटाओ",
+      histNote:"हिस्ट्री सिर्फ़ इस सेशन में रहती है — पेज बंद या रिफ़्रेश करने पर मिट जाएगी।",
+      q1:"यह ऐप कैसे इस्तेमाल करूँ?",
+      a1:"ऊपर ऑडिट डेमो में अपनी फ़ोटो डालो, मैनिफेस्ट का दावा और वॉटरमार्क के बिट सेट करो, फिर फ़ैसला देखो। चार परिस्थितियाँ एक टैप में तैयार हालात देती हैं। पसंद आए तो ऑडिट हिस्ट्री में सेव करो और रिपोर्ट कॉपी या डाउनलोड करो।",
+      q2:"C2PA क्या है?",
+      a2:"C2PA एक खुला मानक है जिसमें फ़ोटो के साथ एक साइन किया हुआ मैनिफेस्ट जुड़ता है — किसने बनाई, किस टूल से, और क्या एडिट हुए। सिग्नेचर सही हो तो दावा भरोसेमंद है, पर दावा झूठा भी साइन हो सकता है।",
+      q3:"AI वॉटरमार्क क्या है?",
+      a3:"AI जेनरेटर इमेज के पिक्सेल में एक छिपा संकेत डाल सकता है। डिकोडर उसके बिट पढ़ता है — जितने ज़्यादा बिट मिलें, उतना मज़बूत संकेत कि इमेज AI से बनी है। पर वॉटरमार्क मिटाया भी जा सकता है और नकली भी लगाया जा सकता है।",
+      q4:"क्लैश मिले तो क्या मतलब है?",
+      a4:"क्लैश मतलब दोनों सिग्नल आपस में टकरा रहे हैं — मैनिफेस्ट कुछ और कहता है, वॉटरमार्क कुछ और। यह लॉन्डरिंग भी हो सकता है और फ्रेमिंग भी। इसलिए क्लैश जाँच शुरू करता है, फ़ैसला नहीं सुनाता।",
+      q5:"क्या यह असली जाँच है?",
+      a5:"नहीं — यह साफ़ तौर पर एक डेमो सिमुलेशन है। फ़ाइल का SHA-256 हैश और C2PA मार्कर की खोज तुम्हारे ब्राउज़र में असल में होती है, पर पूरी C2PA सिग्नेचर जाँच और वॉटरमार्क डिकोडर सर्वर पर चलते हैं, इस पेज में नहीं।",
+      aboutDemo:"डेमो सिमुलेशन — असली ऑडिट नहीं",
+      aboutWhat:"यह ऐप दिखाता है कि जब C2PA मैनिफेस्ट और AI वॉटरमार्क आपस में टकराएँ तो क्या होता है, और ऐसे क्लैश को कितना भरोसा देना चाहिए।",
+      aboutVersion:"संस्करण", aboutAuthors:"लेखक",
+      reportP:"मौजूदा ऑडिट की रिपोर्ट तैयार है — कॉपी करके कहीं भी भेजो, या फ़ाइल डाउनलोड कर लो।",
+      copyReport:"रिपोर्ट कॉपी करो", downloadReport:"रिपोर्ट डाउनलोड करो (.txt)",
+      copied:"रिपोर्ट कॉपी हो गई ✓", copyFail:"कॉपी नहीं हुई — रिपोर्ट चुनकर खुद कॉपी कर लो।",
+      rTitle:"क्लैश ऑडिट — ऑडिट रिपोर्ट (डेमो सिमुलेशन)",
+      rDate:"तारीख़", rClaim:"C2PA मैनिफेस्ट का दावा", rScheme:"वॉटरमार्क स्कीम",
+      rBits:"मिले बिट", rAgree:"बिट मैच", rCut:"कट-लाइन", rScore:"ऑडिट स्कोर (log₁₀ Λ)",
+      rVerdict:"फ़ैसला", rDemo:"नोट: यह डेमो सिमुलेशन की रिपोर्ट है, असली C2PA/वॉटरमार्क जाँच नहीं।"
+    },
+    en: {
+      title:"C2PA Watermark Audit Demo",
+      brand:"Clash Audit", brandSub:"C2PA · Watermark Audit",
+      navHome:"Home", navTools:"Quick Tools", navDemo:"Audit Demo", navScen:"Scenarios",
+      navResults:"Results", navGuide:"Guide", navPaper:"Paper",
+      bAudit:"Audit", bScen:"Cases", menu:"Menu", close:"Close",
+      langAria:"Choose language", langLabel:"Language / भाषा",
+      drawerTitle:"All options", drawerSub:"Everything in one place — jump to what you need.",
+      gMain:"Main", gTools:"Tools", gPaper:"Paper & info",
+      dHomeD:"The start and the big idea", dToolsD:"The most useful things at a glance",
+      dDemoD:"Upload a photo and run the audit", dPhoto:"Photo check", dPhotoD:"SHA-256 hash and C2PA marker",
+      dScenD:"Honest, laundering and framing", dResultsD:"The paper's real numbers",
+      dGuideD:"What to do when a clash appears", dPaperD:"Title, authors and institution",
+      drawerNote:"This is a demo simulation — real C2PA validation and the watermark decoder run on a server.",
+      pill:"Live Demo · Simulation",
+      h1:'Is the photo telling the truth,<br>or is the <span class="hl">watermark lying?</span>',
+      lead:"A photo's C2PA manifest says “a human made this” while a hidden AI watermark says “a machine made this” — so what is true? This demo shows that <b>Integrity Clash</b>, exactly as our paper measured it.",
+      cta1:"▶  Run the audit", cta2:"Paper numbers",
+      hs1:"photos + AI images tested", hs2:"watermark schemes", hs3:"edits / attacks", hs4:"forged watermarks succeed",
+      cardTitle:"Cross-Layer Audit", scanning:"● SCANNING",
+      sig1:"C2PA Manifest", sig1sub:"Signature valid · claim read", sig1tag:"“HUMAN”",
+      sig2:"AI Watermark", sig2sub:"PixelSeal · 228/256 bits matched", sig2tag:"89% MATCH",
+      clashBar:"⚠️ Clash found — but that starts an investigation, it is not a verdict.",
+      toolsH:"Useful things, in one place",
+      toolsP:"The things you will use most, right up front. Tap any tile to jump straight there.",
+      t1:"Photo Audit", t1d:"Upload your photo, set both signals, see the verdict.",
+      t2:"Hash + Marker Check", t2d:"The file's SHA-256 hash and C2PA marker, right in your browser.",
+      t3:"Four Scenarios", t3d:"Honest, laundering and framing in one tap.",
+      t4:"Paper Numbers", t4d:"Real results from 1,600 tests and the strength of all four watermarks.",
+      t5:"Found a Clash?", t5d:"Three steps before any accusation — the paper's advice.",
+      t6:"Paper & Authors", t6d:"Title, authors and institution details.",
+      go:"Open →",
+      demoH:"Run the audit yourself",
+      demoP:"Upload your photo, then change the manifest claim and the watermark signal to see how the verdict changes. This is a <b>demo simulation</b> — real C2PA validation and the watermark decoder run on a server.",
+      step1:"Choose a photo", dropAria:"Upload a photo",
+      previewAlt:"Preview of your uploaded photo",
+      dropHint:"<b>Tap here to choose a photo</b> or drag and drop it<br>The photo never leaves your browser.",
+      fFile:"File", fSize:"Size", fHash:"SHA-256 hash", fC2pa:"C2PA marker in file",
+      sampleFile:"sample-photo (demo)",
+      note:"The hash and C2PA marker check really run in your browser. A marker means the file carries traces of a manifest — full signature validation is not part of this demo.",
+      step2:"Set both signals",
+      claimLabel:"What does the C2PA manifest say?",
+      cHuman:"Human", cAi:"AI", cNone:"Nothing", cInvalid:"Invalid",
+      schemeLabel:"Watermark scheme",
+      opt1:"PixelSeal — 256 bits · strongest (98% detection)",
+      opt2:"TrustMark — 100 bits · 83% detection",
+      opt3:"dwtDctSvd — 48 bits · 45% detection",
+      opt4:"dwtDct — 48 bits · weakest (24% detection)",
+      agreeLabel:'How many watermark bits matched? <span style="color:var(--muted);font-weight:500">(bit agreement)</span>',
+      cutLabel:"Decision cut-line (threshold)",
+      meterLeft:"50% = pure chance",
+      scoreL:"Audit score · log₁₀ Λ", fixedL:"Fixed 75% rule", forgeL:"Forged-watermark risk",
+      bitsSuffix:"bits matched", cutPrefix:"cut", fixedClash:"CLASH", fixedNone:"no clash",
+      computing:"computing…", checking:"checking…",
+      markerFound:"marker found ✓", markerNot:"no marker found",
+      notImage:"This is not an image file",
+      scenH:"Four situations, one question",
+      scenP:"The paper's four situations. Tap one — the audit above sets itself to match. Notice: <b>laundering and framing look exactly alike.</b>",
+      s1t:"Honest Human", s1d:"A real photo, an honest manifest, no watermark. No clash should appear.",
+      s2t:"Honest AI", s2d:"An AI image, the manifest says AI, the watermark is there. Both agree.",
+      s3t:"Laundering", s3d:"An AI image signed off as “human”. The watermark is telling the truth.",
+      s4t:"Framing", s4d:"Someone planted a forged AI watermark on a real photo. The photographer is innocent.",
+      resH:"What the paper actually measured",
+      resP:"400 real photos (from before 2019), 400 AI images, 800 more photos for false-alarm testing — 4 watermarks, 12 edits. These numbers come from the paper's experiment, not the demo.",
+      st1:"Power to catch laundered AI — from the fixed rule to the calibrated audit score. The gain is real, but small.",
+      st2:"False clash on honest photos (fixed rule). 4/800 with the audit score — both are safe.",
+      st3:"Copying noise from a single AI image onto real photos makes this many of them show a clash.",
+      st4:"Anyone who can run the embedder forges a watermark that almost always succeeds.",
+      barsH:"The watermark makes the biggest difference",
+      barsP:"How often laundered AI images were caught after 12 edits — by scheme. Changing the rule gained 1.2 points; changing the watermark gained 74.",
+      howH:"What to do when a clash appears",
+      howP:"The paper's straight answer: a clash starts an investigation, it does not end one.",
+      h1t:"Ask for the original file",
+      h1d:"Look at the original file and who signed it. Was it signed before the edit or after — that is the first question.",
+      h2t:"Ask the generator",
+      h2d:"Which scheme is the watermark from, and how often can it be forged — do not accuse anyone without knowing this.",
+      h3t:"Report the score",
+      h3d:"Instead of stamping “fake / real”, report the manifest state, the audit score and the watermarks you tested.",
+      paperLabel:"Paper",
+      affil:"School of Information Technology, MITS DU Gwalior.",
+      footerNote:"This page is a demo simulation; for a real audit, the C2PA validator and watermark decoder run on a server.",
+      gApp:"App",
+      tabSettings:"Settings", tabHistory:"History", tabHelp:"Help", tabAbout:"About", tabReport:"Report",
+      dSettingsD:"Language, theme and cut-line", dHistoryD:"Audits saved in this session",
+      dHelpD:"Answers to common questions", dAboutD:"App, paper and authors",
+      dReportD:"Copy or download the audit report",
+      t7d:"Set language, light/dark theme, animation and the cut-line your way.",
+      t8d:"Audits you saved live here — for this session only.",
+      t9d:"Easy answers about C2PA, watermarks and clashes.",
+      appH:"App options",
+      appP:"Settings, history, help, about and report — everything in one place, like a real app.",
+      setLangD:"Change the language of the whole app — Hindi or English.",
+      setTheme:"Theme", setThemeD:"Auto follows your phone's setting.",
+      themeAuto:"Auto", themeLight:"Light", themeDark:"Dark",
+      setAnim:"Animation", setAnimD:"Turn the scan line and motion effects on or off.",
+      animOn:"On", animOff:"Off",
+      setCutD:"This cut-line also changes in the audit demo above.",
+      settingsNote:"Settings last for this session only — refreshing the page resets them.",
+      saveHist:"Save to history", savedHist:"Saved ✓ see it in History",
+      histEmpty:"No saved audits yet. Run the audit above and tap “Save to history”.",
+      clearHist:"Clear history", removeEntry:"Remove this audit",
+      histNote:"History lives in this session only — closing or refreshing the page clears it.",
+      q1:"How do I use this app?",
+      a1:"In the audit demo above, upload your photo, set the manifest claim and watermark bits, then read the verdict. The four scenarios give ready-made situations in one tap. Save audits to History and copy or download the report when you like.",
+      q2:"What is C2PA?",
+      a2:"C2PA is an open standard that attaches a signed manifest to a photo — who made it, with which tool, and what edits happened. A valid signature makes the claim trustworthy, but a false claim can still be signed.",
+      q3:"What is an AI watermark?",
+      a3:"An AI generator can hide a signal in the image pixels. A decoder reads its bits — the more bits match, the stronger the sign the image came from AI. But watermarks can also be erased, and forged ones can be planted.",
+      q4:"What does a clash mean?",
+      a4:"A clash means the two signals disagree — the manifest says one thing, the watermark another. It could be laundering or framing. That is why a clash starts an investigation; it does not deliver a verdict.",
+      q5:"Is this a real check?",
+      a5:"No — this is clearly a demo simulation. The file's SHA-256 hash and C2PA marker search really run in your browser, but full C2PA signature validation and the watermark decoder run on a server, not in this page.",
+      aboutDemo:"Demo simulation — not a real audit",
+      aboutWhat:"This app shows what happens when a C2PA manifest and an AI watermark collide, and how much trust such a clash deserves.",
+      aboutVersion:"Version", aboutAuthors:"Authors",
+      reportP:"Your current audit report is ready — copy it to send anywhere, or download the file.",
+      copyReport:"Copy report", downloadReport:"Download report (.txt)",
+      copied:"Report copied ✓", copyFail:"Copy failed — select the report and copy it manually.",
+      rTitle:"Clash Audit — Audit Report (demo simulation)",
+      rDate:"Date", rClaim:"C2PA manifest claim", rScheme:"Watermark scheme",
+      rBits:"Bits matched", rAgree:"Bit agreement", rCut:"Cut-line", rScore:"Audit score (log₁₀ Λ)",
+      rVerdict:"Verdict", rDemo:"Note: this report is from a demo simulation, not a real C2PA/watermark check."
+    }
+  };
+
+  var VERDICT = {
+    hi: {
+      invalid:{t:"✕ मैनिफेस्ट अमान्य", p:"सिग्नेचर मैच नहीं हुआ — फ़ाइल साइन होने के बाद बदली गई है। पेपर में पुराना मैनिफेस्ट नए पिक्सेल पर चिपकाने से हमेशा अमान्य आया। अब सिर्फ़ वॉटरमार्क बचा है, और वह अकेला फ़ैसला नहीं दे सकता।"},
+      aiPresent:{t:"🤖 दोनों सिग्नल: AI", p:"मैनिफेस्ट भी AI कहता है, वॉटरमार्क भी मिला। यह ईमानदार AI है — कोई टकराव नहीं। ऐसी फ़ोटो पर ऑडिट शांत रहता है।"},
+      aiAbsent:{t:"🤖 मैनिफेस्ट: AI · वॉटरमार्क चुप", p:"मैनिफेस्ट सच बोल रहा है, पर वॉटरमार्क एडिट में मिट गया होगा। वॉटरमार्क का न मिलना कमज़ोर सबूत है — पेपर में ख़ामोश बैंक ऑड्स को सिर्फ़ लगभग 3 गुना घटाता है।"},
+      nonePresent:{t:"∅ मैनिफेस्ट नहीं · वॉटरमार्क मिला", p:"कोई दावा ही नहीं है, तो क्लैश भी नहीं। वॉटरमार्क AI की तरफ़ इशारा करता है, पर बिना मैनिफेस्ट के ऑडिट आधा है — एडिट पर मैनिफेस्ट अक्सर उड़ जाता है।"},
+      noneAbsent:{t:"∅ कोई सिग्नल नहीं", p:"न मैनिफेस्ट, न वॉटरमार्क। इस फ़ोटो के बारे में ऑडिट कुछ नहीं कह सकता — बिना वॉटरमार्क वाली AI इमेज इस जाँच में दिखती ही नहीं।"},
+      clash:{t:"⚠️ Integrity Clash", p:"मैनिफेस्ट “इंसान” कहता है, पर वॉटरमार्क {agree}% बिट के साथ मिला। यह लॉन्डरिंग भी हो सकता है और फ्रेमिंग भी — दोनों सिग्नल अकेले इन्हें अलग नहीं कर सकते। पेपर में नकली वॉटरमार्क से {forge} ईमानदार फ़ोटो ऐसे ही क्लैश दिखाती हैं। जाँच शुरू करो, इल्ज़ाम नहीं।"},
+      weak:{t:"❔ अनिर्णीत — सबूत कमज़ोर", p:"वॉटरमार्क के कुछ निशान हैं ({agree}%), पर कट-लाइन से नीचे। यह एडिट से घिसा असली वॉटरमार्क भी हो सकता है और संयोग भी। कैलिब्रेटेड स्कोर यही कहता है: अभी फ़ैसला मत लो।"},
+      ok:{t:"✅ कोई क्लैश नहीं", p:"मैनिफेस्ट “इंसान” कहता है और वॉटरमार्क नहीं मिला ({agree}% ≈ संयोग)। पेपर में 800 ईमानदार फ़ोटो में तय नियम ने सिर्फ़ 1 को ग़लत फ़्लैग किया। पर याद रहे — वॉटरमार्क मिटाया भी जा सकता है, इसलिए यह “पक्का असली” का सर्टिफ़िकेट नहीं है।"}
+    },
+    en: {
+      invalid:{t:"✕ Manifest Invalid", p:"The signature does not match — the file changed after it was signed. In the paper, pasting an old manifest onto new pixels always came back invalid. Only the watermark remains, and it cannot decide alone."},
+      aiPresent:{t:"🤖 Both Signals: AI", p:"The manifest says AI and the watermark is there. This is honest AI — no conflict. The audit stays quiet on such photos."},
+      aiAbsent:{t:"🤖 Manifest: AI · Watermark Silent", p:"The manifest is telling the truth, but the watermark may have been erased by editing. A missing watermark is weak evidence — in the paper a silent bank cuts the odds only about 3-fold."},
+      nonePresent:{t:"∅ No Manifest · Watermark Found", p:"There is no claim at all, so there is no clash either. The watermark points to AI, but without a manifest the audit is half done — editing often strips the manifest away."},
+      noneAbsent:{t:"∅ No Signal at All", p:"No manifest, no watermark. The audit can say nothing about this photo — an AI image without a watermark is invisible to this check."},
+      clash:{t:"⚠️ Integrity Clash", p:"The manifest says “human”, yet the watermark matched at {agree}% of bits. This could be laundering or framing — the two signals alone cannot tell them apart. In the paper, forged watermarks make {forge} of honest photos clash exactly like this. Start an investigation, not an accusation."},
+      weak:{t:"❔ Inconclusive — Weak Evidence", p:"There are some traces of a watermark ({agree}%), but below the cut-line. It could be a real watermark worn down by editing, or pure chance. The calibrated score says: do not decide yet."},
+      ok:{t:"✅ No Clash", p:"The manifest says “human” and no watermark was found ({agree}% ≈ chance). In the paper, the fixed rule falsely flagged only 1 of 800 honest photos. But remember — a watermark can also be erased, so this is not a certificate of “definitely real”."}
+    }
+  };
+
+  var lang = "hi";
+  function t(key){ return STR[lang][key] || STR.en[key] || key; }
+
+  /* file facts state, taaki language badalne par ye bhi badle */
+  var factState = { nameKind:"sample", name:"", hashKind:"dash", hash:"", c2paKind:"dash" };
+  function renderFacts(){
+    $("fName").textContent = factState.nameKind==="sample" ? t("sampleFile")
+      : factState.nameKind==="notImage" ? t("notImage") : factState.name;
+    $("fHash").textContent = factState.hashKind==="computing" ? t("computing")
+      : factState.hashKind==="value" ? factState.hash : "—";
+    $("fC2pa").textContent = factState.c2paKind==="checking" ? t("checking")
+      : factState.c2paKind==="found" ? t("markerFound")
+      : factState.c2paKind==="not" ? t("markerNot") : "—";
+  }
+
+  function applyLang(next){
+    lang = next;
+    document.documentElement.lang = next;
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function(el){
+      el.setAttribute("alt", t(el.getAttribute("data-i18n-alt")));
+    });
+    document.querySelectorAll("[data-lang]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang")===next ? "true" : "false");
+    });
+    renderFacts();
+    renderHistory();
+    render();
+  }
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang")); });
+  });
+
+  /* ================= MENU DRAWER ================= */
+  var drawer = $("drawer"), overlay = $("overlay"), menuBtn = $("menuBtn");
+  function setDrawer(open){
+    drawer.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.style.overflow = open ? "hidden" : "";
+    if(open) $("drawerClose").focus();
+  }
+  menuBtn.addEventListener("click", function(){ setDrawer(true); });
+  $("bottomMenuBtn").addEventListener("click", function(){ setDrawer(true); });
+  $("drawerClose").addEventListener("click", function(){ setDrawer(false); menuBtn.focus(); });
+  overlay.addEventListener("click", function(){ setDrawer(false); });
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && drawer.classList.contains("open")) setDrawer(false);
+  });
+  drawer.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click", function(){ setDrawer(false); });
+  });
+
+  /* scroll-spy: menu me active option dikhe */
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        document.querySelectorAll("[data-nav]").forEach(function(a){
+          a.classList.toggle("active", a.getAttribute("data-nav")===en.target.id);
+        });
+      }
+    });
+  }, { rootMargin:"-35% 0px -55% 0px" });
+  ["home","tools","demo","scenarios","results","guide","app","paper"].forEach(function(id){
+    var el = $(id); if(el) spy.observe(el);
+  });
+
+  /* ---------- sample scene drawn on canvas ---------- */
+  function drawScene(cv, variant){
+    var c = cv.getContext("2d"), W = cv.width, H = cv.height;
+    var sky = c.createLinearGradient(0,0,0,H);
+    if(variant==="ai"){ sky.addColorStop(0,"#312e81"); sky.addColorStop(.55,"#7c3aed"); sky.addColorStop(1,"#f472b6"); }
+    else { sky.addColorStop(0,"#7dd3fc"); sky.addColorStop(.6,"#bae6fd"); sky.addColorStop(1,"#fef3c7"); }
+    c.fillStyle = sky; c.fillRect(0,0,W,H);
+    c.fillStyle = variant==="ai" ? "#fde68a" : "#fff7cc";
+    c.beginPath(); c.arc(W*.78,H*.24,variant==="ai"?34:44,0,7); c.fill();
+    function ridge(base,amp,col,seed){
+      c.fillStyle=col; c.beginPath(); c.moveTo(0,H);
+      for(var x=0;x<=W;x+=16){
+        var y = base - Math.abs(Math.sin(x*.011+seed))*amp - Math.sin(x*.004+seed*2)*amp*.4;
+        c.lineTo(x,y);
+      }
+      c.lineTo(W,H); c.closePath(); c.fill();
+    }
+    if(variant==="ai"){ ridge(H*.62,H*.34,"#4c1d95",2); ridge(H*.8,H*.26,"#581c87",5); ridge(H*.95,H*.16,"#3b0764",9); }
+    else { ridge(H*.6,H*.3,"#64748b",2); ridge(H*.78,H*.24,"#3f6212",5); ridge(H*.94,H*.14,"#365314",9); }
+    c.fillStyle="rgba(255,255,255,.85)";
+    [[.18,.2,52],[.42,.13,38],[.6,.3,30]].forEach(function(cl){
+      c.beginPath();
+      c.ellipse(W*cl[0],H*cl[1],cl[2],cl[2]*.34,0,0,7);
+      c.ellipse(W*cl[0]+cl[2]*.6,H*cl[1]+6,cl[2]*.7,cl[2]*.28,0,0,7);
+      c.fill();
+    });
+  }
+  drawScene($("heroCanvas"),"human");
+  drawScene($("preview"),"human");
+
+  /* ---------- audit state ---------- */
+  var SCHEMES = {
+    pixelseal:{bits:256, forge:"24%"},
+    trustmark:{bits:100, forge:"27%"},
+    dwtdctsvd:{bits:48,  forge:"7.7%"},
+    dwtdct:   {bits:48,  forge:"11.7%"}
+  };
+  var state = { claim:"human", scheme:"pixelseal", agree:89, cut:75 };
+
+  function bitStrip(bits, agreePct){
+    var on = Math.round(bits*agreePct/100), arr=[], seed=42;
+    for(var i=0;i<bits;i++){ seed=(seed*1103515245+12345)%2147483648; arr.push(seed/2147483648); }
+    var order = arr.map(function(v,i){return [v,i];}).sort(function(a,b){return a[0]-b[0];});
+    var lit = {};
+    order.slice(0,on).forEach(function(p){ lit[p[1]]=1; });
+    var show = Math.min(bits,128), html="";
+    for(var j=0;j<show;j++){ html += lit[j] ? '<span class="on">1</span>' : "0"; if((j+1)%32===0) html+=" "; }
+    if(bits>show) html += "…";
+    return html;
+  }
+
+  function logScore(bits, agreePct){
+    var k = bits*agreePct/100, p1=0.9, p0=0.5;
+    var llr = k*Math.log(p1/p0) + (bits-k)*Math.log((1-p1)/(1-p0));
+    return llr/Math.LN10;
+  }
+
+  function render(){
+    var sc = SCHEMES[state.scheme];
+    $("agreeVal").textContent = state.agree+"%";
+    $("cutVal").textContent = state.cut+"%";
+    $("cutLabel").textContent = t("cutPrefix")+" "+state.cut+"%";
+    $("bits").innerHTML = bitStrip(sc.bits, state.agree) +
+      "<br>" + Math.round(sc.bits*state.agree/100) + " / " + sc.bits + " " + t("bitsSuffix");
+    $("meterFill").style.width = Math.max(0,Math.min(100,(state.agree-50)*2))+"%";
+    $("meterCut").style.left = "calc("+((state.cut-50)*2)+"% - 1px)";
+
+    var present = state.agree >= state.cut;
+    var weak = !present && state.agree >= state.cut-13 && state.agree > 56;
+    var score = logScore(sc.bits, state.agree);
+    $("vScore").textContent = (score>=0?"+":"") + score.toFixed(1);
+    $("vFixed").textContent = state.agree >= 75 ? t("fixedClash") : t("fixedNone");
+    $("vForge").textContent = sc.forge;
+
+    var key, cls;
+    if(state.claim==="invalid"){ key="invalid"; cls="weak"; }
+    else if(state.claim==="ai" && present){ key="aiPresent"; cls="ok"; }
+    else if(state.claim==="ai"){ key="aiAbsent"; cls="info"; }
+    else if(state.claim==="none" && present){ key="nonePresent"; cls="info"; }
+    else if(state.claim==="none"){ key="noneAbsent"; cls="info"; }
+    else if(present){ key="clash"; cls="clash"; }
+    else if(weak){ key="weak"; cls="weak"; }
+    else { key="ok"; cls="ok"; }
+
+    var v = VERDICT[lang][key];
+    $("verdict").className = "verdict " + cls;
+    $("vTitle").textContent = v.t;
+    $("vText").textContent = v.p.replace("{agree}", state.agree).replace("{forge}", sc.forge);
+    state.verdictKey = key;
+    var setCut = $("setCut");
+    if(setCut){ setCut.value = state.cut; $("setCutVal").textContent = state.cut+"%"; }
+    renderReport();
+  }
+
+  /* ---------- controls ---------- */
+  $("claimSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    state.claim = b.dataset.claim;
+    Array.prototype.forEach.call(this.children,function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+    render();
+  });
+  $("scheme").addEventListener("change", function(){ state.scheme=this.value; render(); });
+  $("agree").addEventListener("input", function(){ state.agree=+this.value; render(); });
+  $("cut").addEventListener("input", function(){ state.cut=+this.value; render(); });
+
+  var SCEN = {
+    honest:  {claim:"human", agree:52, scene:"human"},
+    honestai:{claim:"ai",    agree:92, scene:"ai"},
+    launder: {claim:"human", agree:89, scene:"ai"},
+    frame:   {claim:"human", agree:78, scene:"human"}
+  };
+  $("scen").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var s = SCEN[b.dataset.s];
+    state.claim = s.claim; state.agree = s.agree;
+    $("agree").value = s.agree;
+    Array.prototype.forEach.call($("claimSeg").children,function(x){
+      x.setAttribute("aria-pressed", x.dataset.claim===s.claim ? "true":"false"); });
+    Array.prototype.forEach.call(this.children,function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+    if($("previewImg").hidden) drawScene($("preview"), s.scene);
+    render();
+    document.getElementById("demo").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* ---------- upload: real hash + marker scan in browser ---------- */
+  var drop=$("drop"), file=$("file");
+  drop.addEventListener("click", function(){ file.click(); });
+  drop.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); file.click(); } });
+  ["dragover","dragenter"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
+  file.addEventListener("change", function(){ if(file.files[0]) loadFile(file.files[0]); });
+
+  function fmtSize(n){
+    if(n<1024) return n+" B";
+    if(n<1048576) return (n/1024).toFixed(1)+" KB";
+    return (n/1048576).toFixed(2)+" MB";
+  }
+  function loadFile(f){
+    if(!/^image\//.test(f.type)){
+      factState.nameKind = "notImage"; renderFacts(); return;
+    }
+    var url = URL.createObjectURL(f);
+    var img = $("previewImg");
+    img.src = url; img.hidden = false; $("preview").hidden = true;
+    factState.nameKind = "custom"; factState.name = f.name;
+    factState.hashKind = "computing"; factState.c2paKind = "checking";
+    $("fSize").textContent = fmtSize(f.size);
+    renderFacts();
+    f.arrayBuffer().then(function(buf){
+      if(window.crypto && crypto.subtle){
+        crypto.subtle.digest("SHA-256", buf).then(function(h){
+          var hex = Array.prototype.map.call(new Uint8Array(h),function(b){
+            return ("0"+b.toString(16)).slice(-2); }).join("");
+          factState.hashKind = "value";
+          factState.hash = hex.slice(0,16)+"…"+hex.slice(-8);
+          renderFacts();
+        }).catch(function(){ factState.hashKind="dash"; renderFacts(); });
+      } else { factState.hashKind = "dash"; renderFacts(); }
+      var bytes = new Uint8Array(buf), text = "";
+      var chunk = 65536;
+      for(var i=0;i<bytes.length;i+=chunk){
+        text += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i+chunk, bytes.length)));
+      }
+      var found = /c2pa|urn:c2pa|jumbf/i.test(text);
+      factState.c2paKind = found ? "found" : "not";
+      renderFacts();
+      if(found){
+        state.claim = "human";
+        Array.prototype.forEach.call($("claimSeg").children,function(x){
+          x.setAttribute("aria-pressed", x.dataset.claim==="human" ? "true":"false"); });
+        render();
+      }
+    }).catch(function(){
+      factState.hashKind = "dash"; factState.c2paKind = "dash"; renderFacts();
+    });
+  }
+
+  /* ---------- detection bars ---------- */
+  var barData = [
+    ["PixelSeal",98.4,"#1d4ed8"],["TrustMark",83.3,"#0d9488"],
+    ["dwtDctSvd",45.2,"#d97706"],["dwtDct",24.4,"#dc2626"]
+  ];
+  $("barList").innerHTML = barData.map(function(d){
+    return '<div class="bar-row"><span class="nm">'+d[0]+'</span>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+d[1]+'%;background:'+d[2]+'"></div></div>'+
+      '<span class="pc">'+d[1]+'%</span></div>';
+  }).join("");
+
+  /* ================= APP OPTIONS ================= */
+  var SCHEME_NAME = { pixelseal:"PixelSeal", trustmark:"TrustMark", dwtdctsvd:"dwtDctSvd", dwtdct:"dwtDct" };
+  function claimName(claim){
+    return t({human:"cHuman", ai:"cAi", none:"cNone", invalid:"cInvalid"}[claim]);
+  }
+
+  /* tabs */
+  function openTab(name){
+    document.querySelectorAll("[data-tabbtn]").forEach(function(b){
+      b.setAttribute("aria-selected", b.getAttribute("data-tabbtn")===name ? "true" : "false");
+    });
+    document.querySelectorAll("[data-panel]").forEach(function(p){
+      p.hidden = p.getAttribute("data-panel")!==name;
+    });
+  }
+  document.querySelectorAll("[data-tabbtn]").forEach(function(b){
+    b.addEventListener("click", function(){ openTab(b.getAttribute("data-tabbtn")); });
+  });
+  document.querySelectorAll("[data-tab]").forEach(function(a){
+    a.addEventListener("click", function(){ openTab(a.getAttribute("data-tab")); });
+  });
+
+  /* settings : theme / animation / cut-line (session only) */
+  $("themeSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var mode = b.getAttribute("data-theme");
+    if(mode==="auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", mode);
+    document.documentElement.style.colorScheme = mode==="auto" ? "" : mode;
+    Array.prototype.forEach.call(this.children,function(x){
+      x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+  });
+  $("animSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    document.body.classList.toggle("no-anim", b.getAttribute("data-anim")==="off");
+    Array.prototype.forEach.call(this.children,function(x){
+      x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+  });
+  $("setCut").addEventListener("input", function(){
+    state.cut = +this.value;
+    $("cut").value = this.value;
+    render();
+  });
+
+  /* history : is session ke saved audits */
+  var history = [];
+  function renderHistory(){
+    var list = $("histList");
+    if(!list) return;
+    list.innerHTML = "";
+    history.forEach(function(h, idx){
+      var li = document.createElement("li");
+      li.className = "hist-item";
+      var time = new Date(h.at).toLocaleTimeString(lang==="hi" ? "hi-IN" : "en-IN",
+        {hour:"2-digit", minute:"2-digit"});
+      li.innerHTML = '<span class="ic"><svg><use href="#i-scan"/></svg></span>' +
+        '<span><b></b><span class="d"></span></span>' +
+        '<button type="button" class="icon-btn del" aria-label=""><svg><use href="#i-x"/></svg></button>';
+      li.querySelector("b").textContent = VERDICT[lang][h.verdictKey].t;
+      li.querySelector(".d").textContent = time + " · " + claimName(h.claim) + " · " +
+        SCHEME_NAME[h.scheme] + " · " + h.agree + "% " + t("bitsSuffix") +
+        " · " + t("cutPrefix") + " " + h.cut + "%";
+      var del = li.querySelector(".del");
+      del.setAttribute("aria-label", t("removeEntry"));
+      del.addEventListener("click", function(){
+        history.splice(idx,1); renderHistory();
+      });
+      list.appendChild(li);
+    });
+    $("histEmpty").hidden = history.length>0;
+    $("clearHist").hidden = history.length===0;
+  }
+  $("saveHist").addEventListener("click", function(){
+    history.unshift({ at:Date.now(), claim:state.claim, scheme:state.scheme,
+      agree:state.agree, cut:state.cut, verdictKey:state.verdictKey || "clash" });
+    renderHistory();
+    var label = this.querySelector("span");
+    label.textContent = t("savedHist");
+    setTimeout(function(){ label.textContent = t("saveHist"); }, 2200);
+  });
+  $("clearHist").addEventListener("click", function(){
+    history = []; renderHistory();
+  });
+
+  /* report : copy / download */
+  function reportText(){
+    var sc = SCHEMES[state.scheme];
+    var score = logScore(sc.bits, state.agree);
+    var lines = [
+      t("rTitle"),
+      "----------------------------------------",
+      t("rDate") + ": " + new Date().toLocaleString(lang==="hi" ? "hi-IN" : "en-IN"),
+      t("fFile") + ": " + $("fName").textContent,
+      t("fHash") + ": " + $("fHash").textContent,
+      t("fC2pa") + ": " + $("fC2pa").textContent,
+      t("rClaim") + ": " + claimName(state.claim),
+      t("rScheme") + ": " + SCHEME_NAME[state.scheme],
+      t("rBits") + ": " + Math.round(sc.bits*state.agree/100) + " / " + sc.bits,
+      t("rAgree") + ": " + state.agree + "%",
+      t("rCut") + ": " + state.cut + "%",
+      t("rScore") + ": " + (score>=0?"+":"") + score.toFixed(1),
+      t("rVerdict") + ": " + VERDICT[lang][state.verdictKey || "clash"].t,
+      "----------------------------------------",
+      t("rDemo")
+    ];
+    return lines.join("\n");
+  }
+  function renderReport(){
+    var pre = $("reportPre");
+    if(pre) pre.textContent = reportText();
+  }
+  $("copyReport").addEventListener("click", function(){
+    var text = reportText();
+    function done(ok){ $("copyFeedback").textContent = ok ? t("copied") : t("copyFail"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  });
+  $("downloadReport").addEventListener("click", function(){
+    var blob = new Blob([reportText()], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "clash-audit-report.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  applyLang("hi");
+})();
+</script>
+</body>
+</html>
